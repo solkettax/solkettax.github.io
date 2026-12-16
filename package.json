@@ -1,0 +1,25 @@
+{
+  "name": "savenko-press",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "node scripts/build.mjs",
+    "local": "node scripts/build.mjs --local",
+    "check": "astro check",
+    "test": "node --test tests/security.test.mjs",
+    "preview": "astro preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^24.19.5",
+    "astro": "^7.5.2",
+    "parse5": "^8.1.1",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3"
+  }
+}

@@ -13,3 +13,7 @@ dist/
 .pytest_cache/
 __pycache__/
 *.pyc
+
+dist.previous/
+dist.lock/
+.dist-*/
