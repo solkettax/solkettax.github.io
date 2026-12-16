@@ -12,6 +12,13 @@ PREFIX = re.compile(
     r"(?:(?:курсант\w*|студент\w*)\s+(?:\d+(?:-?го)?\s+курса\s+)?(?:вумо\s+)?)?", re.I
 )
 
+AFFILIATED_BYLINE = re.compile(
+    r"(?:Сергей|С\.?)\s*Савенко\s*,\s*"
+    r"курсант(?:\s+\d+(?:-?(?:го|й))?\s+курса)?\s+ВУМО"
+    r"(?:\s*,\s*[а-яё-]+(?:\s+[а-яё-]+)*\s+(?:область|край|республика))?\s*\.?",
+    re.I,
+)
+
 
 def compact(text):
     return re.sub(r"[\s\u00ad-]+", "", text.casefold())
@@ -32,6 +39,8 @@ def classify(text):
         return None
     if re.match(r"^(?:фото(?:графии)?|сним(?:ки|ок))\b", text, re.I):
         return "photographer", [], "Подпись к фотографии. Авторство текста не установлено."
+    if AFFILIATED_BYLINE.fullmatch(text):
+        return "author", [], "Именная подпись с указанием курса и учебного заведения."
     residue = PREFIX.sub("", text)
     parts = re.split(r"\s+и\s+|\s*[,;]\s*", residue.strip(".,;"), flags=re.I)
     names = []

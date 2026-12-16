@@ -12,6 +12,7 @@ from samples import make_issue
     ('С. Савенко', 'author'),
     ('Курсант Сергей САВЕНКО', 'author'),
     ('Курсант 4-го курса Сергей САВЕНКО', 'author'),
+    ('Сергей Савенко,\nкурсант 4 курса ВУМО,\nКировская область', 'author'),
     ('СЕРГЕЙ   САВЕНКО', 'author'),
     ('Сергей\nСавенко', 'author'),
     ('Материал подготовил Сергей Савенко', 'author'),
@@ -38,6 +39,7 @@ def test_role(tmp_path, signature, role):
 @pytest.mark.parametrize('signature', [
     '', 'Пётр Савенко', 'Иван Пример',
     'Встречу провёл Сергей Савенко в среду.',
+    'Сергей Савенко, курсант 4 курса ВУМО, рассказал о встрече.',
 ])
 def test_negative(tmp_path, signature):
     result = extract(make_issue(tmp_path/'sample.pdf', signature))
