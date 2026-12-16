@@ -6,11 +6,22 @@ import Meta from '../components/Meta.astro';
 import Stats from '../components/Stats.astro';
 import { imageProps, items } from '../lib/data';
 import { pathFor, excerpt, issueLabel } from '../lib/display';
-const lead = items.find(item => item.featured) ?? items[0];
+const isReport = (work: typeof items[number]) => work.genre === 'Репортаж';
+const isInterview = (work: typeof items[number]) => work.genre === 'Интервью';
+const isEditedPage = (work: typeof items[number]) => ['page_editor', 'page_coeditor'].includes(work.authorRole);
+const lead = items.find(item => item.featured && isReport(item)) ??
+  items.find(item => item.featured) ?? items[0];
 const leadTitle = lead?.title.replace(/ (в|к|с|у|о|и|на|по) (?=\S)/giu, ' $1\u00a0');
+const firstStep = lead?.title === 'Первый шаг к службе';
 const photo = lead?.images?.[0];
 const src = photo?.src || lead?.newspaperCrop;
-const featured = items.filter(item => item !== lead && item.featured).slice(0,3);
+const picks = [
+  lead && isReport(lead) ? lead : items.find(isReport),
+  items.find(isInterview),
+  items.find(isEditedPage),
+];
+const featured = [...new Set([...picks, ...items.filter(work => work.featured), ...items])]
+  .filter((work): work is typeof items[number] => Boolean(work)).slice(0, 3);
 const latest = items.filter(item => item !== lead && !featured.includes(item)).slice(0,3);
 ---
 <Layout title="Сергей Савенко — военный журналист | PRESS"
@@ -23,9 +34,14 @@ const latest = items.filter(item => item !== lead && !featured.includes(item)).s
     <section class:list={['hero', {'no-image': !src}]} aria-label={lead.featured ? 'Избранный материал' : 'Последний материал'}>
       <div class="hero-copy">
         <Meta work={lead} hero />
-        <h2><a href={pathFor(lead)}>{leadTitle}</a></h2>
+        <h2><a href={pathFor(lead)}>{firstStep
+          ? <>Первый шаг<span class="hero-title-break"> </span>к&nbsp;службе</>
+          : leadTitle}</a></h2>
         {excerpt(lead) && <p>{excerpt(lead)}</p>}
-        <a class="cta" href={pathFor(lead)}>Читать <Icon name="arrow" /></a>
+        <div class="hero-actions">
+          <a class="cta" href={pathFor(lead)}>{isReport(lead) ? 'Читать репортаж' : 'Читать'} <Icon name="arrow" /></a>
+          <a class="all-works" href="/archive/">Все публикации</a>
+        </div>
       </div>
       {src ? <figure class="hero-frame"><a href={pathFor(lead)} class:list={['clipping','hero-art', {photo: Boolean(photo)}]} tabindex="-1" aria-hidden="true">
         <img {...imageProps(src)} src={src} alt={photo?.alt ?? ''} fetchpriority="high"
@@ -42,13 +58,13 @@ const latest = items.filter(item => item !== lead && !featured.includes(item)).s
       <p class="type-art" aria-hidden="true"><span>КВ</span><small>Московский военный округ</small></p>
     </section>
   )}
+  {featured.length > 0 && <section class="featured-works" aria-labelledby="featured-heading">
+    <div class="section-head"><h2 id="featured-heading">Избранные работы</h2></div>
+    <div class="results">{featured.map(work => <Card work={work} showRole />)}</div>
+  </section>}
   {latest.length > 0 && <section>
     <div class="section-head"><h2>Свежие публикации</h2><a href="/archive/">Весь архив <Icon name="arrow" /></a></div>
     <div class="results">{latest.map(work => <Card work={work} />)}</div>
-  </section>}
-  {featured.length > 0 && <section>
-    <div class="section-head"><h2>Избранное</h2></div>
-    <div class="results list">{featured.map(work => <Card work={work} />)}</div>
   </section>}
   {lead && <section class="byline">
     <div class="section-head"><h2>Сергей Савенко</h2><a href="/about/">Об авторе <Icon name="arrow" /></a></div>

@@ -38,32 +38,39 @@ const blurb = [title, publisher, date, issueLabel(work), excerpt(work)].filter(B
       </div>
       <h1>{title}</h1>
       {subtitle && <p class="subtitle">{subtitle}</p>}
-      <p class="signature">{signature}</p>
-      <p class="credits">{roles[work.authorRole]}</p>
+      <p class="signature">{roles[work.authorRole]}: {signature}</p>
     </header>
-    <div class="actions">
-      {newspaperCrop && <a class="cta" href={newspaperCrop} data-open aria-haspopup="dialog">
-        Увеличить вырезку <Icon name="expand" />
-      </a>}
-      {newspaperCrop && <a class="pdf-link" href={newspaperCrop.replace(/\.webp$/, '.pdf')}>Открыть PDF</a>}
+    {(work.content && newspaperCrop) && <nav class="reading-modes" data-reading-modes aria-label="Формат чтения">
+      <a id="tab-text" href="#read-text">Текст</a>
+      <a id="tab-crop" href="#read-crop">Газетная вырезка</a>
+    </nav>}
+    {(work.content || !newspaperCrop) && <section id="read-text" class="article-body">
+      {(work.content || work.description)?.split(/\n\s*\n/).map(text => text.trim() && <p>{text.trim()}</p>)}
+      {images?.map(({src, alt, caption}, i) => <figure>
+        <img {...imageProps(src)} src={src} sizes="(max-width: 860px) 90vw, 820px" alt={alt}
+          loading={i === 0 && !work.content ? 'eager' : 'lazy'} decoding="async" />
+        {caption && <figcaption>{caption}</figcaption>}
+      </figure>)}
+      {credits && images?.length && <p class="credits">Фото — {credits}</p>}
+    </section>}
+    {newspaperCrop && <section id="read-crop">
+      <figure class="newspaper-frame">
+        <img {...imageProps(newspaperCrop)} src={newspaperCrop} sizes="(max-width: 720px) 92vw, (max-width: 1450px) 85vw, 1150px"
+          alt={`Газетная вырезка «${title}»`} loading={work.content ? 'lazy' : 'eager'} decoding="async" />
+        {credits && <figcaption class="credits">Фото — {credits}</figcaption>}
+      </figure>
+      <div class="actions paper-actions">
+        <a class="pdf-link" href={newspaperCrop} data-open aria-haspopup="dialog">
+          Увеличить вырезку <Icon name="expand" />
+        </a>
+        <a class="pdf-link" href={newspaperCrop.replace(/\.webp$/, '.pdf')}>Открыть полосу PDF</a>
+      </div>
+    </section>}
+    <div class="actions article-links">
       <button class="copy js-only" data-copy aria-live="polite"><Icon name="link" /><span>Копировать ссылку</span></button>
       {work.publicSourceUrl && <a href={work.publicSourceUrl} rel="noreferrer">Оригинал в издании</a>}
     </div>
     <input hidden data-url readonly aria-label="Ссылка на материал" />
-    {newspaperCrop && <figure class="newspaper-frame">
-      <img {...imageProps(newspaperCrop)} src={newspaperCrop} sizes="(max-width: 720px) 92vw, (max-width: 1450px) 85vw, 1150px"
-        alt={`Газетная вырезка «${title}»`} decoding="async" />
-      {credits && <figcaption class="credits">Фото — {credits}</figcaption>}
-    </figure>}
-    {(work.content || !newspaperCrop) && <div class="article-body">
-      {!newspaperCrop && images?.map(({src, alt, caption}, i) => <figure>
-        <img {...imageProps(src)} src={src} sizes="(max-width: 860px) 90vw, 820px" alt={alt}
-          loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
-        {caption && <figcaption>{caption}</figcaption>}
-      </figure>)}
-      {!newspaperCrop && credits && <p class="credits">Фото — {credits}</p>}
-      {(work.content || (!newspaperCrop ? work.description : ''))?.split(/\n\s*\n/).map(text => text.trim() && <p>{text.trim()}</p>)}
-    </div>}
   </article>
   {newspaperCrop && <Viewer src={newspaperCrop} title={title} />}
   {related.length > 0 && <section>
@@ -72,6 +79,10 @@ const blurb = [title, publisher, date, issueLabel(work), excerpt(work)].filter(B
   </section>}
 </Layout>
 <script>
+  import { initReadingModes } from '../../../lib/reading-modes';
+  const modes = document.querySelector<HTMLElement>('[data-reading-modes]');
+  if (modes) initReadingModes(modes);
+
   const back = document.querySelector<HTMLAnchorElement>('[data-return]')!;
   const from = document.referrer && new URL(document.referrer);
   if (from && from.origin === location.origin && from.pathname === '/archive/') {

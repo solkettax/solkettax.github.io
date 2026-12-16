@@ -2,9 +2,10 @@
 import { imageProps, type Work } from '../lib/data';
 import { excerpt, pathFor, roles } from '../lib/display';
 import Meta from './Meta.astro';
-interface Props { work: Work; searchable?: boolean; eager?: boolean }
-const {work, searchable, eager} = Astro.props;
-const photo = work.images?.[0];
+interface Props { work: Work; searchable?: boolean; eager?: boolean; showRole?: boolean }
+const {work, searchable, eager, showRole} = Astro.props;
+const pageWork = showRole && work.authorRole.startsWith('page_') && Boolean(work.newspaperCrop);
+const photo = pageWork ? undefined : work.images?.[0];
 const src = photo?.src || work.newspaperCrop;
 const href = pathFor(work);
 const portrait = src && imageProps(src).height > imageProps(src).width;
@@ -22,8 +23,8 @@ const fields = searchable ? {
     work.genre, roles[work.authorRole]].flat().filter(Boolean).join(' '),
 } : {};
 ---
-<article class:list={['card', {'no-image': !src}]} {...fields}>
-  {src ? <a class:list={['thumb', {photo: Boolean(photo), portrait}]} href={href} tabindex="-1" aria-hidden="true">
+<article class:list={['card', {'no-image': !src, 'card-with-role': showRole}]} {...fields}>
+  {src ? <a class:list={['thumb', {photo: Boolean(photo), portrait, 'page-work': pageWork}]} href={href} tabindex="-1" aria-hidden="true">
     <img {...imageProps(src)} src={src} sizes="(max-width: 720px) 90vw, 33vw"
       alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
   </a> : <a class="thumb type-art" href={href} tabindex="-1" aria-hidden="true">
@@ -33,6 +34,7 @@ const fields = searchable ? {
   <div class="card-copy">
     <Meta work={work} />
     <h2><a href={href}>{work.title}</a></h2>
-    {excerpt(work) && <p>{excerpt(work)}</p>}
+    {showRole && <p class="card-role">{roles[work.authorRole]}</p>}
+    {!showRole && excerpt(work) && <p>{excerpt(work)}</p>}
   </div>
 </article>

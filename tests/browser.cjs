@@ -106,6 +106,7 @@ async function visit(browser, [width, height], js = true) {
       const direct = page.url();
       await act('[data-copy]');
       await page.waitForFunction(async url => await navigator.clipboard.readText() === url, direct);
+      if (await locator('#tab-crop').count()) await act('#tab-crop');
       await act('[data-open]');
       await locator('#viewer[open]').waitFor();
       const pic = locator('#viewer img').first();
@@ -127,6 +128,7 @@ async function visit(browser, [width, height], js = true) {
       assert.equal(await input.inputValue(), 'Савенко');
       assert.equal(await genre.inputValue(), interview);
       await page.goto(direct);
+      if (await locator('#tab-crop').count()) await act('#tab-crop');
       await locator('[data-open]').first().waitFor();
     }
     await page.goto('/about/');

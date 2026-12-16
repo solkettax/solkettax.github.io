@@ -39,12 +39,18 @@ try {
   mkdirSync(join(stage,'media'),{recursive:true});
   const originals = new Set(items.flatMap(w=>[w.newspaperCrop,...(w.images||[]).map(i=>i.src)]).filter(Boolean));
   const crops = new Set(items.map(work => work.newspaperCrop).filter(Boolean));
+  const responsive = new Set(items.flatMap(work => [
+    work.newspaperCrop,
+    work.images?.[0]?.src,
+    ...(!work.newspaperCrop || work.content ? (work.images ?? []).map(image => image.src) : []),
+  ]).filter(Boolean));
   for (const src of originals) {
     const file = join(content,src);
     copyFileSync(file,join(stage,src));
     if (crops.has(src)) {
       writeFileSync(join(stage, src.replace(/\.webp$/, '.pdf')), await newspaperPdf(file));
     }
+    if (!responsive.has(src)) continue;
     const {width} = await sharp(file).metadata();
     for (const size of [480,960]) {
       if(width<=size) continue;
