@@ -1,9 +1,9 @@
 /* Hallmark · shape: Portfolio Grid · genre: editorial · theme: custom · job: read · copy: verbatim
- * idea: "Имя журналиста стоит на месте названия газеты" · vibe: "Русская печатная полоса, сдержанность, ясность"
- * paper: oklch(96.43% 0.007 89) · accent: #244b70 · display: Literata · body: Manrope
+ * idea: "Подлинная газетная фотография ведёт к оригиналу" · vibe: "Современное документальное медиа"
+ * paper: #eeeee7 · accent: #24513c · display: Literata · body: Manrope
  * hero: авторская шапка над разворотом · nav: строка над шапкой · footer: выходная строка
  * imagery: разрешённые фото и вырезки · signature: крупная кириллическая подпись над двойной линейкой
- * axes: light/roman-serif/warm · posture: Restrained · v2.0.0 */
+ * axes: light/sans-display/stone · posture: Restrained · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R5 V3 · weakest: V, добавлена композиция из номера выпуска для текста без фото */
 @import "./fonts.css";
 @import "./tokens.css";
@@ -514,4 +514,91 @@ body:has(#viewer[open]) { overflow-y: hidden }
   .meta > * + *::before { left: -.28em }
   .stats div { padding-left: var(--space-sm) }
   .search-box { gap: var(--space-xs) }
+}
+
+
+/* Редакционный разворот */
+.editorial-identity {
+  border-bottom: 1px solid var(--color-rule);
+  padding-block: clamp(1.3rem, 3vw, 2.8rem) clamp(1.1rem, 2.2vw, 2.1rem);
+}
+.editorial-identity h1 { font-size: clamp(2.4rem, 5.2vw, 5.1rem) }
+.editorial-identity .specialty { font-family: var(--font-body); font-style: normal; font-size: var(--text-sm) }
+.hero { grid-template-columns: minmax(0, .66fr) minmax(0, 1.34fr); gap: var(--gap) }
+.hero-copy h2 {
+  font-family: var(--font-body);
+  font-weight: 800;
+  font-size: clamp(2.25rem, 5.55vw, 5.55rem);
+  line-height: .96;
+  letter-spacing: -.045em;
+}
+.hero-frame { min-width: 0 }
+.hero-frame .hero-art { aspect-ratio: 1.6 }
+.hero-credit {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  padding-block: var(--space-sm);
+  border-bottom: 1px solid var(--color-rule);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.hero.no-image > .type-art {
+  background: var(--color-mount);
+  border: 0;
+  min-height: clamp(13rem, 34vw, 31rem);
+  padding: var(--space-lg);
+}
+.hero.no-image > .type-art span { font-size: clamp(6rem, 15vw, 15rem) }
+.pdf-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.newspaper-frame {
+  margin-block-start: var(--space-lg);
+  padding: clamp(.625rem, 1.8vw, 1.5rem);
+  border-block: 1px solid var(--color-rule);
+  background: var(--color-mount);
+}
+.newspaper-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--color-print);
+}
+.article-newspaper .back { margin-block: var(--space-sm) }
+.article-newspaper .article-head h1 { margin-block: var(--space-sm) var(--space-md) }
+.article-newspaper .article-head .subtitle { margin-bottom: var(--space-md) }
+
+@media (max-width: 60rem) {
+  .hero { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr) }
+}
+@media (max-width: 45rem) {
+  .hero-copy h2 { font-size: clamp(2.6rem, 11vw, 4.1rem); line-height: 1 }
+  .hero-frame .hero-art { aspect-ratio: 1.58 }
+  .hero-credit { padding-block: .45rem }
+  .hero-copy .cta { margin-top: 0 }
+  .hero-credit { font-size: .8125rem }
+  .newspaper-frame { margin-block-start: var(--space-md) }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto }
+  ::view-transition-old(root) { animation-duration: 125ms }
+  ::view-transition-new(root) { animation-duration: 215ms }
+  .hero-copy h2, .article-head h1 { animation: headline-in 420ms ease-out both }
+  .hero-art.photo img, .thumb.photo img { transition: transform 320ms ease-out }
+  @media (hover: hover) {
+    .hero-art.photo:hover img, .card:hover .thumb.photo img { transform: scale(1.025) }
+  }
+  @keyframes headline-in {
+    from { opacity: .78; transform: translateY(9px) }
+    to { opacity: 1; transform: translateY(0) }
+  }
 }

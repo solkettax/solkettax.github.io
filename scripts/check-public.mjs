@@ -4,6 +4,7 @@ import { join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parse } from 'parse5'
 import sharp from 'sharp'
+import { newspaperPdf } from './newspaper-pdf.mjs'
 
 const origin = 'https://solkettax.github.io'
 const limit = 1_000_000_000
@@ -153,11 +154,17 @@ export async function checkPublic(dist = 'dist', content = 'content') {
   const external = new Set()
   const index = new Set(works.map(searchText))
   const derivatives = new Map()
+  const pdfs = new Map()
   for (const f of files) if (font.test(f)) allowed.add(f)
   for (const work of works) {
     if (work.publicSourceUrl) external.add(new URL(work.publicSourceUrl).href)
     for (const image of work.images ?? []) allowed.add(image.src)
-    if (work.newspaperCrop) allowed.add(work.newspaperCrop)
+    if (work.newspaperCrop) {
+      allowed.add(work.newspaperCrop)
+      const target = work.newspaperCrop.replace(/\.webp$/, '.pdf')
+      allowed.add(target)
+      pdfs.set(target, work.newspaperCrop)
+    }
   }
 
   // Миниатюра допустима лишь для включённого в экспорт снимка и должна совпасть с повторным рендером.
@@ -219,6 +226,10 @@ export async function checkPublic(dist = 'dist', content = 'content') {
   for (const f of allowed) {
     ensure(files.has(f), 'Отсутствует обязательный файл')
     const data = readFileSync(join(dist, f))
+    if (pdfs.has(f)) {
+      ensure(data.equals(await newspaperPdf(join(content, pdfs.get(f)))), 'PDF отличается от разрешённой вырезки')
+      continue
+    }
     if (derivatives.has(f)) {
       const { derive } = await import('./derive.mjs')
       const { original, width } = derivatives.get(f)

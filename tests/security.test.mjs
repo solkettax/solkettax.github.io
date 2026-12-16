@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process'
 import sharp from 'sharp'
 import { checkPublic, validateWork } from '../scripts/check-public.mjs'
 import { derive } from '../scripts/derive.mjs'
+import { newspaperPdf } from '../scripts/newspaper-pdf.mjs'
 
 const card = {
   id: 'public-id', slug: 'old-bridge', title: 'Старый мост', author: 'Автор',
@@ -103,6 +104,24 @@ test('Даже допустимый по имени WebP проверяется 
   await assert.rejects(check(), /отличается/)
   write(image.src,await sharp(data).withMetadata().webp().toBuffer(),content)
   await assert.rejects(check(), /метаданных/)
+})
+
+test('PDF создаётся только из разрешённой газетной вырезки', async t => {
+  const {check,write,content,exportCard} = fixture(t)
+  const crop = '/media/clipping.webp'
+  const pdf = '/media/clipping.pdf'
+  const data = await sharp({create:{width:40,height:30,channels:3,background:'white'}}).webp().toBuffer()
+  const original = write(crop,data,content)
+  exportCard({...card, newspaperCrop:crop})
+  write(crop,data)
+  write(page,'<a href="/media/clipping.pdf">PDF</a>')
+  write(pdf,await newspaperPdf(original))
+  assert.equal((await check()).publications, 1)
+  write(pdf,'%PDF-посторонний файл')
+  await assert.rejects(check(), /PDF отличается/)
+  write(pdf,await newspaperPdf(original))
+  write('original.pdf','%PDF-исходный файл',content)
+  await assert.rejects(check(), /Лишний/)
 })
 
 test('Проверка лимита до чтения, запрет жёстких ссылок', async t => {

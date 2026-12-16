@@ -7,6 +7,7 @@ import Stats from '../components/Stats.astro';
 import { imageProps, items } from '../lib/data';
 import { pathFor, excerpt, issueLabel } from '../lib/display';
 const lead = items.find(item => item.featured) ?? items[0];
+const leadTitle = lead?.title.replace(/ (в|к|с|у|о|и|на|по) (?=\S)/giu, ' $1\u00a0');
 const photo = lead?.images?.[0];
 const src = photo?.src || lead?.newspaperCrop;
 const featured = items.filter(item => item !== lead && item.featured).slice(0,3);
@@ -14,7 +15,7 @@ const latest = items.filter(item => item !== lead && !featured.includes(item)).s
 ---
 <Layout title="Сергей Савенко — военный журналист | PRESS"
   description="Авторские материалы Сергея Савенко и газетные полосы, которые журналист подготовил для «Красного воина»." image={src}>
-  <div class="identity masthead">
+  <div class="identity masthead editorial-identity">
     <h1>Сергей Савенко</h1>
     <div class="specialty">Военный журналист</div>
   </div>
@@ -22,14 +23,14 @@ const latest = items.filter(item => item !== lead && !featured.includes(item)).s
     <section class:list={['hero', {'no-image': !src}]} aria-label={lead.featured ? 'Избранный материал' : 'Последний материал'}>
       <div class="hero-copy">
         <Meta work={lead} hero />
-        <h2><a href={pathFor(lead)}>{lead.title}</a></h2>
+        <h2><a href={pathFor(lead)}>{leadTitle}</a></h2>
         {excerpt(lead) && <p>{excerpt(lead)}</p>}
         <a class="cta" href={pathFor(lead)}>Читать <Icon name="arrow" /></a>
       </div>
-      {src ? <a href={pathFor(lead)} class:list={['clipping','hero-art', {photo: Boolean(photo)}]} tabindex="-1" aria-hidden="true">
+      {src ? <figure class="hero-frame"><a href={pathFor(lead)} class:list={['clipping','hero-art', {photo: Boolean(photo)}]} tabindex="-1" aria-hidden="true">
         <img {...imageProps(src)} src={src} alt={photo?.alt ?? ''} fetchpriority="high"
-          sizes="(max-width: 720px) 90vw, (max-width: 1450px) 45vw, 670px" />
-      </a> : <p class="type-art"><span>{issueLabel(lead).split(',')[0]}</span><small>{lead.publisher}</small></p>}
+          sizes="(max-width: 720px) 90vw, (max-width: 1450px) 56vw, 820px" />
+      </a><figcaption class="hero-credit"><span>{lead.publisher}</span><span>{issueLabel(lead)}</span></figcaption></figure> : <p class="type-art"><span>{issueLabel(lead).split(',')[0]}</span><small>{lead.publisher}</small></p>}
     </section>
   ) : (
     <section class="hero no-image">

@@ -25,7 +25,7 @@ const blurb = [title, publisher, date, issueLabel(work), excerpt(work)].filter(B
 ---
 <Layout title={`${title} — ${date} | PRESS`} description={blurb}
   work={work} image={images?.[0]?.src ?? newspaperCrop}>
-  <article class="article">
+  <article class:list={['article', {'article-newspaper': newspaperCrop}]}>
     <a class="back" data-return href="/archive/"><Icon name="back" /> К архиву</a>
     <header class="article-head">
       <div class="meta">
@@ -43,21 +43,27 @@ const blurb = [title, publisher, date, issueLabel(work), excerpt(work)].filter(B
     </header>
     <div class="actions">
       {newspaperCrop && <a class="cta" href={newspaperCrop} data-open aria-haspopup="dialog">
-        Газетная вырезка <Icon name="expand" />
+        Увеличить вырезку <Icon name="expand" />
       </a>}
+      {newspaperCrop && <a class="pdf-link" href={newspaperCrop.replace(/\.webp$/, '.pdf')}>Открыть PDF</a>}
       <button class="copy js-only" data-copy aria-live="polite"><Icon name="link" /><span>Копировать ссылку</span></button>
       {work.publicSourceUrl && <a href={work.publicSourceUrl} rel="noreferrer">Оригинал в издании</a>}
     </div>
     <input hidden data-url readonly aria-label="Ссылка на материал" />
-    <div class="article-body">
-      {images?.map(({src, alt, caption}, i) => <figure>
+    {newspaperCrop && <figure class="newspaper-frame">
+      <img {...imageProps(newspaperCrop)} src={newspaperCrop} sizes="(max-width: 720px) 92vw, (max-width: 1450px) 85vw, 1150px"
+        alt={`Газетная вырезка «${title}»`} decoding="async" />
+      {credits && <figcaption class="credits">Фото — {credits}</figcaption>}
+    </figure>}
+    {(work.content || !newspaperCrop) && <div class="article-body">
+      {!newspaperCrop && images?.map(({src, alt, caption}, i) => <figure>
         <img {...imageProps(src)} src={src} sizes="(max-width: 860px) 90vw, 820px" alt={alt}
           loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
         {caption && <figcaption>{caption}</figcaption>}
       </figure>)}
-      {credits && <p class="credits">Фото — {credits}</p>}
-      {(work.content || work.description)?.split(/\n\s*\n/).map(text => text.trim() && <p>{text.trim()}</p>)}
-    </div>
+      {!newspaperCrop && credits && <p class="credits">Фото — {credits}</p>}
+      {(work.content || (!newspaperCrop ? work.description : ''))?.split(/\n\s*\n/).map(text => text.trim() && <p>{text.trim()}</p>)}
+    </div>}
   </article>
   {newspaperCrop && <Viewer src={newspaperCrop} title={title} />}
   {related.length > 0 && <section>

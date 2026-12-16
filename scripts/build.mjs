@@ -6,6 +6,7 @@ import {cpSync} from 'node:fs';
 import sharp from 'sharp';
 import {validateContent, checkPublic} from './check-public.mjs';
 import {derive} from './derive.mjs';
+import {newspaperPdf} from './newspaper-pdf.mjs';
 
 const local = process.argv.includes('--local');
 const home = resolve(process.env.PRESS_HOME || join(homedir(),'.savenko-press'));
@@ -37,10 +38,13 @@ try {
   writeFileSync(join(stage,'robots.txt'),local?'User-agent: *\nDisallow: /\n':'User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n');
   mkdirSync(join(stage,'media'),{recursive:true});
   const originals = new Set(items.flatMap(w=>[w.newspaperCrop,...(w.images||[]).map(i=>i.src)]).filter(Boolean));
+  const crops = new Set(items.map(work => work.newspaperCrop).filter(Boolean));
   for (const src of originals) {
     const file = join(content,src);
     copyFileSync(file,join(stage,src));
-    if(!items.some(w=>w.images?.some(img=>img.src===src) || (!w.images?.length && w.newspaperCrop===src))) continue;
+    if (crops.has(src)) {
+      writeFileSync(join(stage, src.replace(/\.webp$/, '.pdf')), await newspaperPdf(file));
+    }
     const {width} = await sharp(file).metadata();
     for (const size of [480,960]) {
       if(width<=size) continue;
