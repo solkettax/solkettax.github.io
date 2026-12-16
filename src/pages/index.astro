@@ -24,11 +24,11 @@ const featured = [...new Set([...picks, ...items.filter(work => work.featured), 
   .filter((work): work is typeof items[number] => Boolean(work)).slice(0, 3);
 const latest = items.filter(item => item !== lead && !featured.includes(item)).slice(0,3);
 ---
-<Layout title="Сергей Савенко — военный журналист | PRESS"
+<Layout title="Сергей Савенко — публикации и репортажи | PRESS"
   description="Авторские материалы Сергея Савенко и газетные полосы, которые журналист подготовил для «Красного воина»." image={src}>
   <div class="identity masthead editorial-identity">
     <h1>Сергей Савенко</h1>
-    <div class="specialty">Военный журналист</div>
+    <div class="specialty">Публикации и репортажи</div>
   </div>
   {lead ? (
     <section class:list={['hero', {'no-image': !src}]} aria-label={lead.featured ? 'Избранный материал' : 'Последний материал'}>

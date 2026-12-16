@@ -7,9 +7,9 @@ const publishers = new Set(['«Красный воин»', ...items.map(i => i.p
 const genres = [...new Set(items.map(i => i.genre))];
 ---
 <Layout title="Об авторе — Сергей Савенко | PRESS"
-  description="Сергей Савенко, военный журналист. Издания, жанры и работа над полосами газеты «Красный воин».">
+  description="Сергей Савенко. Издания и жанры авторских публикаций.">
   <article class="about">
-    <div class="identity masthead"><h1>Сергей Савенко</h1><div class="specialty">Военный журналист</div></div>
+    <div class="identity masthead"><h1>Сергей Савенко</h1></div>
     <div class="about-copy">
       <h2>{publishers.size > 1 ? 'Издания' : 'Издание'}</h2>
       <p>{[...publishers].join(', ')}</p>

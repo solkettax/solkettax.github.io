@@ -15,7 +15,7 @@ const url = (path: string) => new URL(path, Astro.site).href;
 const canonical = url(work ? pathFor(work) : noindex ? '/404.html' : Astro.url.pathname);
 const person = {
   '@type': 'Person', '@id': url('/about/#person'), name: 'Сергей Савенко',
-  jobTitle: 'Военный журналист', url: url('/about/'),
+  url: url('/about/'),
 };
 const isArticle = work && ['author', 'coauthor'].includes(work.authorRole);
 const schema = isArticle ? {
