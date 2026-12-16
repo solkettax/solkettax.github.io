@@ -1,51 +1,6 @@
 [
   {
     "author": "Сергей Савенко",
-    "authorRole": "page_coeditor",
-    "coauthors": [
-      "Владимир Трощалов"
-    ],
-    "genre": "Подготовка полосы",
-    "id": "729a96b6dc4b1c8da48e099f6373d5c5",
-    "issueNumber": "131",
-    "pageNumber": [
-      7
-    ],
-    "publicationDate": "2026-11-23",
-    "publisher": "Красный воин",
-    "slug": "dobro-inform",
-    "title": "Добро-информ",
-    "imageCredits": [
-      "ФОТО ПРЕСС-СЛУЖБЫ АДМИНИСТРАЦИИ ТУЛЫ",
-      "ФОТО С САЙТА АДМИНИСТРАЦИИ НИЖЕГОРОДСКОЙ ОБЛАСТИ",
-      "ФОТО ИЗ АРХИВА ОРЛОВСКОЙ МИТРОПОЛИИ"
-    ],
-    "newspaperCrop": "/media/729a96b6dc4b1c8da48e099f6373d5c5-crop.webp",
-    "images": [
-      {
-        "alt": "Добро-информ",
-        "src": "/media/729a96b6dc4b1c8da48e099f6373d5c5-1.webp"
-      },
-      {
-        "alt": "Добро-информ",
-        "src": "/media/729a96b6dc4b1c8da48e099f6373d5c5-2.webp"
-      },
-      {
-        "alt": "Добро-информ",
-        "src": "/media/729a96b6dc4b1c8da48e099f6373d5c5-3.webp"
-      },
-      {
-        "alt": "Добро-информ",
-        "src": "/media/729a96b6dc4b1c8da48e099f6373d5c5-4.webp"
-      },
-      {
-        "alt": "Добро-информ",
-        "src": "/media/729a96b6dc4b1c8da48e099f6373d5c5-5.webp"
-      }
-    ]
-  },
-  {
-    "author": "Сергей Савенко",
     "authorRole": "author",
     "category": "Дата",
     "coauthors": [],
