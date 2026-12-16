@@ -24,5 +24,7 @@ export function excerpt(work: Work) {
 }
 
 export function issueLabel(work: Work) {
-  return '№ ' + work.issueNumber.replace(/^№\s*/, '') + ', с. ' + work.pageNumber.join(', ');
+  const issue = work.issueNumber.replace(/^№\s*/, '');
+  const label = work.pageNumber.length === 1 ? 'полоса' : 'полосы';
+  return `№ ${issue}, ${label} ${work.pageNumber.join(', ')}`;
 }

@@ -34,7 +34,6 @@ const blurb = [title, publisher, date, issueLabel(work), excerpt(work)].filter(B
         <time datetime={publicationDate}>{date}</time>
         <span>{publisher}</span>
         <span>{issueLabel(work)}</span>
-        {!!work.readingTime && <span>{work.readingTime} мин чтения</span>}
       </div>
       <h1>{title}</h1>
       {subtitle && <p class="subtitle">{subtitle}</p>}
