@@ -2,6 +2,33 @@
   {
     "author": "Сергей Савенко",
     "authorRole": "author",
+    "category": "По зову сердца",
+    "genre": "Информационная заметка",
+    "id": "f4c5c4ca8d345ece25cc2ac6de85ed9e",
+    "issueNumber": "131",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-11-23",
+    "publisher": "Красный воин",
+    "slug": "vernut-sya-s-pomoshch-yu",
+    "subtitle": "Протоиерей Василий Иванов выполнил обещание вновь приехать к военным медикам и привезти им всё необходимое",
+    "title": "Вернуться с помощью",
+    "imageCredits": [
+      "Архив Орловской митрополии"
+    ],
+    "newspaperCrop": "/media/f4c5c4ca8d345ece25cc2ac6de85ed9e-crop.webp",
+    "images": [
+      {
+        "alt": "Разгрузка коробок с гуманитарной помощью из микроавтобуса",
+        "caption": "Гуманитарную помощь для медицинского отряда привезли на микроавтобусе.",
+        "src": "/media/f4c5c4ca8d345ece25cc2ac6de85ed9e-1.webp"
+      }
+    ]
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
     "category": "Дата",
     "coauthors": [],
     "description": "Евгений Козак о работе финансистов округа, военных вузах и защите от мошенников.",

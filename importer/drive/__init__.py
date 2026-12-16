@@ -157,6 +157,9 @@ def sync(drive, home, state, root):
                                 version and version == old.get("version"))
         try:
             if old and old.get("present") and not old.get("lastError") and same_content and path.is_file():
+                if name != old.get("name"):
+                    if not db.scan(state, home, path, force=True, display_name=name):
+                        raise ValueError("PDF требует проверки")
                 counts["unchanged"] += 1
             else:
                 size = int(metadata.get("size", 0))

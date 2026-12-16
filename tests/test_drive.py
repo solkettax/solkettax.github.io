@@ -134,3 +134,34 @@ def test_changed_download_is_retried_without_replacing_previous_revision(tmp_pat
     drive.documents["sample"] = metadata, expected
     assert sync(drive, home, db.read(home), "root")["imported"] == 1
     assert next(iter(db.read(home)["sources"].values()))["sourceRevision"] == 2
+
+
+def test_named_articles_on_shared_page_use_only_declared_titles(tmp_path):
+    home = tmp_path / "private"
+    home.mkdir()
+    (home / "vault").mkdir()
+    drive = FakeDrive()
+    data = fixture_pdf(tmp_path)
+    drive.add("09.03 — Соседняя заметка + Несуществующий заголовок.pdf", data)
+    state = db.read(home)
+    assert sync(drive, home, state, "root")["imported"] == 1
+    row, = [chain[-1] for chain in state["works"].values()]
+    assert row["title"] == "Соседняя заметка"
+    assert row["genre"] == "Информационная заметка"
+    assert row["reviewStatus"] == "needs_review"
+    assert row["detectedSignature"] == "" and row["boundingBoxes"] == []
+    source, = state["sources"].values()
+    assert any("Несуществующий заголовок" in warning for warning in source["warnings"])
+
+    drive.add("09.03 — Мост через реку + Соседняя заметка.pdf", data)
+    assert sync(drive, home, state, "root")["unchanged"] == 1
+    assert drive.reads == ["sample"]
+    assert {history[-1]["title"] for history in state["works"].values()} == {
+        "Мост через реку", "Соседняя заметка",
+    }
+    assert len(state["works"][row["id"]]) == 1
+
+    drive.add("09.03 — Мост через реку.pdf", data)
+    sync(drive, home, state, "root")
+    assert state["works"][row["id"]][-1]["reviewStatus"] == "rejected"
+    assert not state["released"]

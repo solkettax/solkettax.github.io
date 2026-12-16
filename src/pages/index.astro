@@ -8,7 +8,7 @@ import { imageProps, items } from '../lib/data';
 import { pathFor, excerpt, issueLabel } from '../lib/display';
 const isReport = (work: typeof items[number]) => work.genre === 'Репортаж';
 const isInterview = (work: typeof items[number]) => work.genre === 'Интервью';
-const isEditedPage = (work: typeof items[number]) => ['page_editor', 'page_coeditor'].includes(work.authorRole);
+const isNewsNote = (work: typeof items[number]) => work.genre === 'Информационная заметка';
 const lead = items.find(item => item.featured && isReport(item)) ??
   items.find(item => item.featured) ?? items[0];
 const leadTitle = lead?.title.replace(/ (в|к|с|у|о|и|на|по) (?=\S)/giu, ' $1\u00a0');
@@ -18,7 +18,7 @@ const src = photo?.src || lead?.newspaperCrop;
 const picks = [
   lead && isReport(lead) ? lead : items.find(isReport),
   items.find(isInterview),
-  items.find(isEditedPage),
+  items.find(isNewsNote),
 ];
 const featured = [...new Set([...picks, ...items.filter(work => work.featured), ...items])]
   .filter((work): work is typeof items[number] => Boolean(work)).slice(0, 3);

@@ -8,6 +8,7 @@ import fitz
 
 from ..layout import blocks, clean, body_size, order, prose, captions, CONTINUE
 from .signatures import matches
+from .selection import select_titles
 
 
 MONTHS = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split()
@@ -209,5 +210,6 @@ def extract(path: Path, *, display_name=None) -> dict:
                 if not sheet.number:
                     warnings.append(f"Печатная полоса не определена. Использована страница PDF {sheet.index + 1}.")
                 candidates.append(candidate(sheet, b, raw, info, sheets))
-        return {"publicationDate": published, "issueNumber": issue, "pageCount": len(doc),
+        candidates, selected = select_titles(display_name or path.name, sheets, candidates, warnings)
+        return {"filenameSelection": selected, "publicationDate": published, "issueNumber": issue, "pageCount": len(doc),
                 "hasText": any(s.items for s in sheets), "warnings": warnings, "candidates": candidates}

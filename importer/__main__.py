@@ -75,7 +75,8 @@ def execute(args, home):
             paths = [args.path]
         failed = 0
         for path in paths:
-            src = db.scan(state, home, path, action == "reprocess")
+            display_name = state["sources"][row["sourceFileId"]].get("displayName") if action == "reprocess" else None
+            src = db.scan(state, home, path, action == "reprocess", display_name=display_name)
             if not src:
                 failed = 1
                 print(path.name, state["errors"][str(path.resolve())]["processingErrors"], file=sys.stderr)

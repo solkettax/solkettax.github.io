@@ -105,6 +105,10 @@ def new_row(state, source, extracted, old=None, manual=None, status="needs_revie
 def match(old, candidate):
     """Match only within one source, by extracted identity before manual edits."""
     previous = old["extracted"]
+    if previous.get("filenameSelected") or candidate.get("filenameSelected"):
+        from ..extraction.selection import title_key
+        if title_key(previous.get("title", "")) != title_key(candidate.get("title", "")):
+            return 0
     same_page = previous.get("pageNumber") == candidate.get("pageNumber")
     same_role = previous.get("authorRole") == candidate.get("authorRole")
     same_title = previous.get("title") == candidate.get("title")
@@ -126,7 +130,7 @@ def layout_changes(home, row):
         row["content"] = reflow(path, row["boundingBoxes"])
 
 
-def reconcile(state, home, source, candidates):
+def reconcile(state, home, source, candidates, selected=False):
     old = [chain[-1] for chain in state["works"].values()
            if chain[-1]["sourceFileId"] == source["sourceFileId"]]
     pairs = sorted(((0 if row["extracted"].get("manualEntry") else match(row, c), i, j) for i, row in enumerate(old)
@@ -150,7 +154,12 @@ def reconcile(state, home, source, candidates):
             except (ValueError, RuntimeError) as err:
                 row.update(reviewStatus="error", processingErrors=[str(err)])
     for i, row in enumerate(old):
-        if i not in taken and row["sourceHash"] != source["sourceHash"]:
+        if i in taken:
+            continue
+        if selected and row["reviewStatus"] not in ("published", "rejected"):
+            new_row(state, source, row["extracted"], row, status="rejected",
+                    errors=["Работа отсутствует в списке заголовков в имени PDF."])
+        elif row["sourceHash"] != source["sourceHash"]:
             new_row(state, source, row["extracted"], row, status="error",
                     errors=["Подпись не найдена в новой версии. Сравните с прошлой ревизией."])
 
@@ -173,6 +182,7 @@ def problem(state, path, status, message):
 
 def scan(state, home, path, force=False, *, display_name=None, data=None):
     from ..extraction import extract
+    from ..extraction.selection import declared_titles
     path = path.resolve()
     name = str(path)
     try:
@@ -187,6 +197,12 @@ def scan(state, home, path, force=False, *, display_name=None, data=None):
             if past:
                 state["errors"].pop(name, None)
                 return past
+        if duplicate and declared_titles(display_name or path.name):
+            force = True
+        if not source and duplicate and force:
+            source = duplicate
+            if name not in source["aliases"]:
+                source["aliases"].append(name)
         if duplicate and not force:
             if source and source is not duplicate:
                 source["aliases"].remove(name)
@@ -228,7 +244,8 @@ def scan(state, home, path, force=False, *, display_name=None, data=None):
         "source_changed" if source["sourceRevision"] > 1 else "ok")
     source.update({k: result[k] for k in ("publicationDate", "issueNumber", "pageCount", "hasText", "warnings")})
     source.update(sourceHash=digest, sourcePath=name, sourceStatus=status, lastStatus=status, processingErrors=[])
-    reconcile(state, home, source, result["candidates"])
+    source["displayName"] = display_name or path.name
+    reconcile(state, home, source, result["candidates"], result.get("filenameSelection", False))
     return source
 
 
