@@ -1,0 +1,57 @@
+---
+import Layout from '../components/Layout.astro';
+import Icon from '../components/Icon.astro';
+import Card from '../components/Card.astro';
+import Meta from '../components/Meta.astro';
+import Stats from '../components/Stats.astro';
+import { imageProps, items } from '../lib/data';
+import { pathFor, excerpt, issueLabel } from '../lib/display';
+const lead = items.find(item => item.featured) ?? items[0];
+const photo = lead?.images?.[0];
+const src = photo?.src || lead?.newspaperCrop;
+const featured = items.filter(item => item !== lead && item.featured).slice(0,3);
+const latest = items.filter(item => item !== lead && !featured.includes(item)).slice(0,3);
+---
+<Layout title="Сергей Савенко — военный журналист | SAVENKO.PRESS"
+  description="Авторские материалы Сергея Савенко и газетные полосы, которые журналист подготовил для «Красного воина»." image={src}>
+  <div class="identity masthead">
+    <h1>Сергей Савенко</h1>
+    <div class="specialty">Военный журналист</div>
+  </div>
+  {lead ? (
+    <section class:list={['hero', {'no-image': !src}]} aria-label={lead.featured ? 'Избранный материал' : 'Последний материал'}>
+      <div class="hero-copy">
+        <Meta work={lead} hero />
+        <h2><a href={pathFor(lead)}>{lead.title}</a></h2>
+        {excerpt(lead) && <p>{excerpt(lead)}</p>}
+        <a class="cta" href={pathFor(lead)}>Читать <Icon name="arrow" /></a>
+      </div>
+      {src ? <a href={pathFor(lead)} class:list={['clipping','hero-art', {photo: Boolean(photo)}]} tabindex="-1" aria-hidden="true">
+        <img {...imageProps(src)} src={src} alt={photo?.alt ?? ''} fetchpriority="high"
+          sizes="(max-width: 720px) 90vw, (max-width: 1450px) 45vw, 670px" />
+      </a> : <p class="type-art"><span>{issueLabel(lead).split(',')[0]}</span><small>{lead.publisher}</small></p>}
+    </section>
+  ) : (
+    <section class="hero no-image">
+      <div class="hero-copy">
+        <h2>«Красный воин»</h2>
+        <p>Здесь появятся мои статьи и подготовленные мной полосы газеты.</p>
+        <a class="cta" href="/about/">Об авторе <Icon name="arrow" /></a>
+      </div>
+      <p class="type-art" aria-hidden="true"><span>КВ</span><small>Московский военный округ</small></p>
+    </section>
+  )}
+  {latest.length > 0 && <section>
+    <div class="section-head"><h2>Свежие публикации</h2><a href="/archive/">Весь архив <Icon name="arrow" /></a></div>
+    <div class="results">{latest.map(work => <Card work={work} />)}</div>
+  </section>}
+  {featured.length > 0 && <section>
+    <div class="section-head"><h2>Избранное</h2></div>
+    <div class="results list">{featured.map(work => <Card work={work} />)}</div>
+  </section>}
+  {lead && <section class="byline">
+    <div class="section-head"><h2>Сергей Савенко</h2><a href="/about/">Об авторе <Icon name="arrow" /></a></div>
+    <Stats />
+    {!latest.length && <a class="cta" href="/archive/">Весь архив <Icon name="arrow" /></a>}
+  </section>}
+</Layout>

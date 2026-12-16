@@ -1,0 +1,64 @@
+---
+import Layout from '../components/Layout.astro';
+import Card from '../components/Card.astro';
+import Icon from '../components/Icon.astro';
+import { items } from '../lib/data';
+import { roles } from '../lib/display';
+
+function options(values: string[], label = (v: string) => v) {
+  return [...new Set(values)].map(v => [v, label(v)]);
+}
+const months = new Intl.DateTimeFormat('ru-RU', {month:'long', timeZone:'UTC'});
+const filters = [
+  ['year', 'Год', options(items.map(i => i.publicationDate.slice(0,4)))],
+  ['month', 'Месяц', options(items.map(i => i.publicationDate.slice(5,7)).sort(), value =>
+    months.format(new Date('2024-' + value + '-01')).replace(/^./, c => c.toUpperCase()))],
+  ['genre', 'Жанр', options(items.map(i => i.genre).sort())],
+  ['publisher', 'Издание', options(items.map(i => i.publisher).sort())],
+  ['role', 'Роль', options(items.map(i => i.authorRole), value => roles[value] || value)],
+] as const;
+---
+<Layout title="Архив публикаций — Сергей Савенко | SAVENKO.PRESS"
+  description="Поиск по текстам Сергея Савенко, рубрикам и выпускам. Фильтры по месяцу, году, жанру, изданию и роли в подготовке материала.">
+  <div class="archive-head">
+    <h1>Архив публикаций</h1>
+    {items.length > 0 && <div class="views js-only" role="group" aria-label="Вид архива">
+      <button class="icon" aria-label="Сетка" title="Сетка" data-view="grid" aria-pressed="true"><Icon name="grid"/></button>
+      <button class="icon" aria-label="Список" title="Список" data-view="list" aria-pressed="false"><Icon name="list"/></button>
+    </div>}
+  </div>
+  {items.length ? <>
+    <form class="filters js-only" role="search" autocomplete="off">
+      <label class="search-box">
+        <Icon name="search" />
+        <input id="search" type="search" name="q" placeholder="Поиск по заголовкам и текстам" aria-label="Поиск по заголовкам и текстам" />
+      </label>
+      <div class="selects">
+        {filters.map(([name, label, values]) => <label>
+          <span>{label}</span>
+          <select name={name}>
+            <option value="">Все</option>
+            {values.map(([value, title]) => <option value={value}>{title}</option>)}
+          </select>
+        </label>)}
+        <label><span>Сортировка</span>
+          <select name="sort">
+            <option value="">Сначала новые</option><option value="old">Сначала старые</option>
+            <option value="title">По названию</option><option value="length">По объёму</option>
+          </select>
+        </label>
+      </div>
+      <div class="archive-status">
+        <output aria-live="polite"></output>
+        <button class="reset" type="reset">Сбросить фильтры</button>
+      </div>
+    </form>
+    <div class="results">{items.map((work, i) => <Card work={work} searchable eager={i === 0} />)}</div>
+    <div class="empty" hidden><p>Ничего не найдено</p><button class="reset">Показать все публикации</button></div>
+  </> : <div class="empty"><p>В архиве пока нет публикаций.</p><a class="cta" href="/about/">Об авторе <Icon name="arrow" /></a></div>}
+</Layout>
+<script>
+  import { archive } from '../lib/archive';
+  const form = document.querySelector<HTMLFormElement>('.filters');
+  if (form) archive(form);
+</script>

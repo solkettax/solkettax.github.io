@@ -17,3 +17,9 @@ __pycache__/
 dist.previous/
 dist.lock/
 .dist-*/
+
+.content.previous/
+.content.stage/
+.content.lock
+
+.hallmark/

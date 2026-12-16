@@ -1,0 +1,11 @@
+---
+import type { Work } from '../lib/data';
+import { dateLabel } from '../lib/display';
+interface Props { work: Work; hero?: boolean }
+const {work, hero} = Astro.props;
+---
+<div class:list={['meta', {kicker: hero}]}>
+  <span class="genre">{work.genre}</span>
+  <time datetime={work.publicationDate}>{dateLabel(work.publicationDate)}</time>
+  <span class="publisher">{work.publisher}</span>
+</div>

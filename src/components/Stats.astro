@@ -1,0 +1,10 @@
+---
+import { items } from '../lib/data';
+const stats = [
+  ['Статьи', items.filter(i => ['author','coauthor'].includes(i.authorRole)).length],
+  ['Полосы', items.filter(i => ['page_editor','page_coeditor'].includes(i.authorRole)).length],
+  ['Издания', new Set(items.map(i => i.publisher)).size],
+  ['Жанры', new Set(items.map(i => i.genre)).size],
+];
+---
+{items.length > 0 && <dl class="stats">{stats.map(([name, count]) => <div><dt>{name}</dt><dd>{count}</dd></div>)}</dl>}

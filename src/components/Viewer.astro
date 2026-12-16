@@ -1,0 +1,22 @@
+---
+import Icon from './Icon.astro';
+interface Props {src: string; title: string}
+const {src, title} = Astro.props;
+---
+<dialog id="viewer" aria-label="Газетная вырезка">
+  <div class="viewer-tools">
+    <button class="icon" aria-label="Уменьшить" title="Уменьшить" data-zoom-out><Icon name="minus" /></button>
+    <output>100%</output>
+    <button class="icon" aria-label="Увеличить" title="Увеличить" data-zoom-in><Icon name="plus" /></button>
+    <button class="icon" aria-label="Во весь экран" title="Во весь экран" data-full><Icon name="expand" /></button>
+    <button class="icon" aria-label="Закрыть" title="Закрыть" data-close><Icon name="close" /></button>
+  </div>
+  <div class="viewer-stage">
+    <img data-src={src} alt={`Газетная вырезка «${title}»`} draggable="false" />
+  </div>
+</dialog>
+<script>
+  import { initViewer } from '../lib/viewer';
+  const viewer = document.querySelector<HTMLDialogElement>('#viewer');
+  if (viewer) initViewer(viewer);
+</script>

@@ -1,26 +1,32 @@
 import {mkdtempSync, renameSync, writeFileSync, mkdirSync, copyFileSync, rmSync, existsSync, realpathSync} from 'node:fs';
 import {join, resolve, dirname, basename, sep} from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {homedir} from 'node:os';
+import {cpSync} from 'node:fs';
 import sharp from 'sharp';
 import {validateContent, checkPublic} from './check-public.mjs';
 import {derive} from './derive.mjs';
 
 const local = process.argv.includes('--local');
-const home = resolve(process.env.PRESS_HOME || '../vault');
-const content = local ? join(home,'preview') : resolve('content');
+const home = resolve(process.env.PRESS_HOME || join(homedir(),'.savenko-press'));
+const source = local ? join(home,'preview') : resolve('content');
 const out = local ? join(home,'local-dist') : resolve('dist');
 if(local && (realpathSync(home)+sep).startsWith(realpathSync('.')+sep))
   throw Error('Закрытая сборка должна быть вне репозитория');
 const previous = out+'.previous';
 const lock = out+'.lock';
-mkdirSync(lock);
+mkdirSync(lock, {mode:0o700});
+const content = join(lock,"content");
+let stage;
 const origin='https://solkettax.github.io';
 try {
   if(!existsSync(out) && existsSync(previous)) renameSync(previous,out);
+  validateContent(source);
+  cpSync(source, content, {recursive:true});
   const items = validateContent(content);
-  const stage = mkdtempSync(join(dirname(out),'.'+basename(out)+'-'));
+  stage = mkdtempSync(join(dirname(out),'.'+basename(out)+'-'));
   const child = spawnSync(process.execPath,['node_modules/astro/bin/astro.mjs','build'],{
-    stdio:'inherit',
+    stdio:process.env.CI ? 'ignore' : 'inherit',
     env:{...process.env,ASTRO_TELEMETRY_DISABLED:'1',PRESS_CONTENT:content,PRESS_DIST:stage}
   });
   if(child.error) throw child.error;
@@ -34,6 +40,7 @@ try {
   for (const src of originals) {
     const file = join(content,src);
     copyFileSync(file,join(stage,src));
+    if(!items.some(w=>w.images?.some(img=>img.src===src) || (!w.images?.length && w.newspaperCrop===src))) continue;
     const {width} = await sharp(file).metadata();
     for (const size of [480,960]) {
       if(width<=size) continue;
@@ -52,4 +59,7 @@ try {
     throw e;
   }
   console.log(local?'Закрытый предпросмотр готов':'Сборка Pages проверена',items.length);
-} finally {rmSync(lock,{recursive:true})}
+} finally {
+  if(stage && existsSync(stage)) rmSync(stage,{recursive:true});
+  rmSync(lock,{recursive:true});
+}

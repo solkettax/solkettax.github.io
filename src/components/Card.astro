@@ -1,0 +1,38 @@
+---
+import { imageProps, type Work } from '../lib/data';
+import { excerpt, pathFor, roles } from '../lib/display';
+import Meta from './Meta.astro';
+interface Props { work: Work; searchable?: boolean; eager?: boolean }
+const {work, searchable, eager} = Astro.props;
+const photo = work.images?.[0];
+const src = photo?.src || work.newspaperCrop;
+const href = pathFor(work);
+const portrait = src && imageProps(src).height > imageProps(src).width;
+const fields = searchable ? {
+  'data-title': work.title,
+  'data-year': work.publicationDate.slice(0, 4),
+  'data-month': work.publicationDate.slice(5, 7),
+  'data-date': work.publicationDate,
+  'data-genre': work.genre,
+  'data-publisher': work.publisher,
+  'data-role': work.authorRole,
+  'data-length': work.characterCount ?? work.content?.length ?? work.wordCount,
+  'data-text': [work.title, work.subtitle, work.description, work.content, work.category,
+    work.author, work.coauthors, work.publisher, work.issueNumber, work.tags, work.regions,
+    work.genre, roles[work.authorRole]].flat().filter(Boolean).join(' '),
+} : {};
+---
+<article class:list={['card', {'no-image': !src}]} {...fields}>
+  {src ? <a class:list={['thumb', {photo: Boolean(photo), portrait}]} href={href} tabindex="-1" aria-hidden="true">
+    <img {...imageProps(src)} src={src} sizes="(max-width: 720px) 90vw, 33vw"
+      alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  </a> : <a class="thumb type-art" href={href} tabindex="-1" aria-hidden="true">
+    <span>№ {work.issueNumber.replace(/^№\s*/, '')}</span>
+    <small>{work.pageNumber.length > 1 ? 'Полосы' : 'Полоса'} {work.pageNumber.join(', ')}</small>
+  </a>}
+  <div class="card-copy">
+    <Meta work={work} />
+    <h2><a href={href}>{work.title}</a></h2>
+    {excerpt(work) && <p>{excerpt(work)}</p>}
+  </div>
+</article>

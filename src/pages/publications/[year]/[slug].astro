@@ -1,0 +1,101 @@
+---
+import Layout from '../../../components/Layout.astro';
+import Card from '../../../components/Card.astro';
+import Icon from '../../../components/Icon.astro';
+import Viewer from '../../../components/Viewer.astro';
+import { items, imageProps, type Work } from '../../../lib/data';
+import { roles, issueLabel, dateLabel, excerpt } from '../../../lib/display';
+
+export function getStaticPaths() {
+  return items.map((work, index) => ({
+    params: {year: work.publicationDate.slice(0,4), slug: work.slug},
+    props: {work, index},
+  }));
+}
+
+interface Props { work: Work; index: number }
+const {work, index} = Astro.props;
+const {title, subtitle, category, genre, author, publisher, publicationDate, images, newspaperCrop} = work;
+const related = [...items.slice(index+1), ...items.slice(0,index)].slice(0,3);
+const date = dateLabel(publicationDate);
+const signature = [author, ...(work.coauthors ?? []).filter(name =>
+  !author.toLocaleLowerCase('ru').includes(name.toLocaleLowerCase('ru')))].join(', ');
+const credits = work.imageCredits?.map(credit => credit.replace(/^фото\s+/i, '')).join(', ');
+const blurb = [title, publisher, date, issueLabel(work), excerpt(work)].filter(Boolean).join('. ');
+---
+<Layout title={`${title} — ${date} | SAVENKO.PRESS`} description={blurb}
+  work={work} image={images?.[0]?.src ?? newspaperCrop}>
+  <article class="article">
+    <a class="back" data-return href="/archive/"><Icon name="back" /> К архиву</a>
+    <header class="article-head">
+      <div class="meta">
+        <span class="genre">{category || genre}</span>
+        {category && category !== genre && <span>{genre}</span>}
+        <time datetime={publicationDate}>{date}</time>
+        <span>{publisher}</span>
+        <span>{issueLabel(work)}</span>
+        {!!work.readingTime && <span>{work.readingTime} мин чтения</span>}
+      </div>
+      <h1>{title}</h1>
+      {subtitle && <p class="subtitle">{subtitle}</p>}
+      <p class="signature">{signature}</p>
+      <p class="credits">{roles[work.authorRole]}</p>
+    </header>
+    <div class="actions">
+      {newspaperCrop && <a class="cta" href={newspaperCrop} data-open aria-haspopup="dialog">
+        Газетная вырезка <Icon name="expand" />
+      </a>}
+      <button class="copy js-only" data-copy aria-live="polite"><Icon name="link" /><span>Копировать ссылку</span></button>
+      {work.publicSourceUrl && <a href={work.publicSourceUrl} rel="noreferrer">Оригинал в издании</a>}
+    </div>
+    <input hidden data-url readonly aria-label="Ссылка на материал" />
+    <div class="article-body">
+      {images?.map(({src, alt, caption}, i) => <figure>
+        <img {...imageProps(src)} src={src} sizes="(max-width: 860px) 90vw, 820px" alt={alt}
+          loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
+        {caption && <figcaption>{caption}</figcaption>}
+      </figure>)}
+      {credits && <p class="credits">Фото — {credits}</p>}
+      {(work.content || work.description)?.split(/\n\s*\n/).map(text => text.trim() && <p>{text.trim()}</p>)}
+    </div>
+  </article>
+  {newspaperCrop && <Viewer src={newspaperCrop} title={title} />}
+  {related.length > 0 && <section>
+    <div class="section-head"><h2>Другие работы</h2></div>
+    <div class="results">{related.map(item => <Card work={item} />)}</div>
+  </section>}
+</Layout>
+<script>
+  const back = document.querySelector<HTMLAnchorElement>('[data-return]')!;
+  const from = document.referrer && new URL(document.referrer);
+  if (from && from.origin === location.origin && from.pathname === '/archive/') {
+    back.href = from.pathname + from.search;
+  }
+  try {
+    const [path, search] = JSON.parse(sessionStorage.getItem('archive-link') || '[]');
+    sessionStorage.removeItem('archive-link');
+    if (path === location.pathname && typeof search === 'string') {
+      history.replaceState({search}, '', location.href);
+    }
+    const query = history.state?.search;
+    if (typeof query === 'string' && query.startsWith('?')) back.href = '/archive/' + query;
+  } catch {}
+  back.onclick = () => {
+    try { sessionStorage.setItem('archive-focus', location.pathname); } catch {}
+  };
+  const button = document.querySelector<HTMLButtonElement>('[data-copy]')!;
+  const label = button.querySelector('span')!;
+  const field = document.querySelector<HTMLInputElement>('[data-url]')!;
+  button.onclick = async () => {
+    const url = new URL(location.pathname, location.origin).href;
+    try {
+      await navigator.clipboard.writeText(url);
+      label.textContent = 'Ссылка скопирована';
+      setTimeout(() => {label.textContent = 'Копировать ссылку';}, 2500);
+    } catch {
+      field.value = url;
+      field.hidden = false;
+      field.select();
+    }
+  };
+</script>

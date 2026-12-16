@@ -1,0 +1,114 @@
+---
+import { preloadFonts, type Work } from '../lib/data';
+import { pathFor, roles } from '../lib/display';
+import Icon from './Icon.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  work?: Work;
+  image?: string;
+  noindex?: boolean;
+}
+const {title, description, work, image, noindex} = Astro.props;
+const url = (path: string) => new URL(path, Astro.site).href;
+const canonical = url(work ? pathFor(work) : noindex ? '/404.html' : Astro.url.pathname);
+const person = {
+  '@type': 'Person', '@id': url('/about/#person'), name: 'Сергей Савенко',
+  jobTitle: 'Военный журналист', url: url('/about/'),
+};
+const isArticle = work && ['author', 'coauthor'].includes(work.authorRole);
+const schema = isArticle ? {
+  '@type': 'Article', headline: work.title, description, datePublished: work.publicationDate,
+  ...(work.updatedAt && {dateModified: work.updatedAt}),
+  author: [person, ...(work.coauthors ?? []).map(name => ({'@type': 'Person', name}))],
+  publisher: {'@type': 'Organization', name: work.publisher},
+  ...(image && {image: url(image)}), url: canonical,
+} : work ? {
+  '@type': 'CreativeWork', name: work.title, description, datePublished: work.publicationDate,
+  contributor: {'@type': 'Role', roleName: roles[work.authorRole], contributor: person}, url: canonical,
+} : {
+  '@type': Astro.url.pathname === '/archive/' ? 'CollectionPage' : 'ProfilePage',
+  name: title, mainEntity: person, url: canonical,
+};
+const nav = [['/', 'Главная'], ['/archive/', 'Архив'], ['/about/', 'Об авторе']];
+---
+<!doctype html>
+<html lang="ru" id="top">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {preloadFonts.map(href => <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={href} />)}
+    <meta property="og:locale" content="ru_RU" />
+    <meta property="og:type" content={isArticle ? 'article' : 'website'} />
+    <meta property="og:site_name" content="SAVENKO.PRESS" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {image && <meta property="og:image" content={url(image)} />}
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify({'@context':'https://schema.org', ...schema}).replaceAll('<','\\u003c')} />}
+    <script is:inline>
+      const root = document.documentElement;
+      root.classList.add('js');
+      let savedTheme;
+      try { savedTheme = localStorage.getItem('theme'); } catch {}
+      root.dataset.theme = ['light', 'dark'].includes(savedTheme) ? savedTheme :
+        matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    </script>
+    <noscript><style>.js-only{display:none!important}</style></noscript>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">К содержанию</a>
+    <header class="site-header wrap">
+      <a class="logo" href="/">SAVENKO<span>.PRESS</span></a>
+      <nav aria-label="Основная навигация">
+        {nav.map(([href, label]) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>)}
+      </nav>
+      <div class="tools">
+        <a class="icon search-link" href="/archive/#search" title="Поиск (Ctrl + K)" aria-label="Поиск публикаций" aria-keyshortcuts="Control+k Meta+k"><Icon name="search" /></a>
+        <button class="icon theme-toggle js-only" data-theme-toggle title="Сменить тему" aria-label="Тёмная тема">
+          <Icon name="moon" /><Icon name="sun" />
+        </button>
+      </div>
+    </header>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="wrap site-footer">
+      <a class="logo" href="/">SAVENKO<span>.PRESS</span></a>
+      <a href="#top">Наверх ↑</a>
+    </footer>
+    <script>
+      const root = document.documentElement;
+      const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+      const pressed = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
+      pressed();
+      button.onclick = () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        pressed();
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+      };
+      function focusSearch() {
+        const input = document.querySelector<HTMLInputElement>('#search');
+        if (!input) return false;
+        input.focus();
+        input.select();
+        return true;
+      }
+      document.querySelector('.search-link')!.addEventListener('click', event => {
+        if (focusSearch()) event.preventDefault();
+      });
+      document.addEventListener('keydown', event => {
+        if ((event.ctrlKey || event.metaKey) && (event.code === 'KeyK' || event.key.toLowerCase() === 'k')) {
+          event.preventDefault();
+          if (!focusSearch()) location.assign('/archive/#search');
+        }
+      });
+      if (location.hash === '#search') focusSearch();
+    </script>
+  </body>
+</html>
+<style is:global>@import '../styles/main.css';</style>
