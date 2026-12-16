@@ -12,7 +12,7 @@ const src = photo?.src || lead?.newspaperCrop;
 const featured = items.filter(item => item !== lead && item.featured).slice(0,3);
 const latest = items.filter(item => item !== lead && !featured.includes(item)).slice(0,3);
 ---
-<Layout title="Сергей Савенко — военный журналист | SAVENKO.PRESS"
+<Layout title="Сергей Савенко — военный журналист | PRESS"
   description="Авторские материалы Сергея Савенко и газетные полосы, которые журналист подготовил для «Красного воина»." image={src}>
   <div class="identity masthead">
     <h1>Сергей Савенко</h1>

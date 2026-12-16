@@ -1,4 +1,4 @@
-name: Публикация SAVENKO.PRESS
+name: Публикация PRESS
 on:
   workflow_dispatch:
 

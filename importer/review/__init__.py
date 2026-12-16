@@ -16,7 +16,7 @@ HEAD = """<!doctype html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Закрытая сверка · SAVENKO.PRESS</title>
+<title>Закрытая сверка · PRESS</title>
 <style>
 *{box-sizing:border-box}body{margin:auto;max-width:1600px;padding:2vw 4vw;background:#f5f3ee;color:#191919;font:16px/1.5 system-ui;overflow-wrap:anywhere}
 h1,h2,.text{font-family:Georgia,serif}h1{font-size:clamp(28px,4vw,62px);line-height:1.04;margin:1em 0 .4em}
@@ -27,7 +27,7 @@ input:not(:checked)~svg g{display:none}figcaption{margin-bottom:1em}output{displ
 .text{white-space:pre-wrap;font-size:19px;max-width:66ch}details{border-top:1px solid #bbb;padding:.4em 0}
 @media(max-width:850px){main{display:block}svg{touch-action:pan-y}}
 </style>
-<body><header><b>SAVENKO.PRESS</b> / Закрытая сверка · Не распространять</header>
+<body><header><b>PRESS</b> / Закрытая сверка · Не распространять</header>
 """
 SCRIPT = """
 <script>

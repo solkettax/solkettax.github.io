@@ -23,7 +23,7 @@ const signature = [author, ...(work.coauthors ?? []).filter(name =>
 const credits = work.imageCredits?.map(credit => credit.replace(/^фото\s+/i, '')).join(', ');
 const blurb = [title, publisher, date, issueLabel(work), excerpt(work)].filter(Boolean).join('. ');
 ---
-<Layout title={`${title} — ${date} | SAVENKO.PRESS`} description={blurb}
+<Layout title={`${title} — ${date} | PRESS`} description={blurb}
   work={work} image={images?.[0]?.src ?? newspaperCrop}>
   <article class="article">
     <a class="back" data-return href="/archive/"><Icon name="back" /> К архиву</a>

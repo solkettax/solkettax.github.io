@@ -46,7 +46,7 @@ const nav = [['/', 'Главная'], ['/archive/', 'Архив'], ['/about/', '
     {preloadFonts.map(href => <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={href} />)}
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:type" content={isArticle ? 'article' : 'website'} />
-    <meta property="og:site_name" content="SAVENKO.PRESS" />
+    <meta property="og:site_name" content="PRESS" />
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -65,7 +65,7 @@ const nav = [['/', 'Главная'], ['/archive/', 'Архив'], ['/about/', '
   <body>
     <a class="skip-link" href="#main">К содержанию</a>
     <header class="site-header wrap">
-      <a class="logo" href="/">SAVENKO<span>.PRESS</span></a>
+      <a class="logo" href="/"><span>PRESS</span></a>
       <nav aria-label="Основная навигация">
         {nav.map(([href, label]) => <a href={href} aria-current={Astro.url.pathname === href ? 'page' : undefined}>{label}</a>)}
       </nav>
@@ -78,7 +78,7 @@ const nav = [['/', 'Главная'], ['/archive/', 'Архив'], ['/about/', '
     </header>
     <main id="main" class="wrap"><slot /></main>
     <footer class="wrap site-footer">
-      <a class="logo" href="/">SAVENKO<span>.PRESS</span></a>
+      <a class="logo" href="/"><span>PRESS</span></a>
       <a href="#top">Наверх ↑</a>
     </footer>
     <script>
