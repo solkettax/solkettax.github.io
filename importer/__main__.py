@@ -13,6 +13,7 @@ def parser():
     sub = p.add_subparsers(dest="action", required=True)
     for name in ("scan", "scan-folder"):
         sub.add_parser(name).add_argument("path", type=Path)
+    sub.add_parser("sync-drive").add_argument("folder")
     for name in ("list", "sources"):
         sub.add_parser(name).add_argument("--json", action="store_true")
     sub.add_parser("review").add_argument("id", nargs="?")
@@ -42,6 +43,17 @@ def execute(args, home):
     state = db.read(home)
     works = state["works"]
     action = args.action
+    if action == "sync-drive":
+        from .drive import Drive, folder_id, sync
+
+        root = folder_id(args.folder)
+        drive = Drive.connect()
+        try:
+            counts = sync(drive, home, state, root)
+        finally:
+            drive.session.close()
+        print(json.dumps(counts))
+        return 1 if counts["failed"] else 0
     if getattr(args, "id", None):
         if args.id not in works:
             raise ValueError("Неизвестный идентификатор работы")

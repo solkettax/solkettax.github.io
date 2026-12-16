@@ -171,12 +171,13 @@ def problem(state, path, status, message):
     state["errors"][path] = dict(sourcePath=path, sourceStatus=status, processingErrors=[message])
 
 
-def scan(state, home, path, force=False):
+def scan(state, home, path, force=False, *, display_name=None, data=None):
     from ..extraction import extract
     path = path.resolve()
     name = str(path)
     try:
-        data = path.read_bytes()
+        if data is None:
+            data = path.read_bytes()
         digest = hashlib.sha256(data).hexdigest()
         source = locate(state, name)
         duplicate = next((s for s in state["sources"].values() if digest == s["sourceHash"]), None)
@@ -206,7 +207,7 @@ def scan(state, home, path, force=False):
         with tempfile.TemporaryDirectory(dir=home) as tmp:
             local = Path(tmp) / path.name
             local.write_bytes(data)
-            result = extract(local)
+            result = extract(local, display_name=display_name) if display_name else extract(local)
         atomic(home / "vault" / (digest + ".pdf"), data)
     except Exception as e:
         status = "source_missing" if isinstance(e, FileNotFoundError) else "error"

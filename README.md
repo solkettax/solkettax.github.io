@@ -4,6 +4,7 @@
 
 - [Первый запуск на Windows](SETUP.md)
 - [Импорт и редакторская проверка](IMPORT.md)
+- [Подключение Google Drive](GOOGLE_DRIVE_SETUP.md)
 - [Внутреннее устройство](ARCHITECTURE.md)
 - [Выпуск и откат](DEPLOYMENT.md)
 - [Устранение ошибок](TROUBLESHOOTING.md)

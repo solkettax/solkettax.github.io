@@ -179,7 +179,7 @@ def candidate(sheet, byline, raw, role_info, sheets):
     }
 
 
-def extract(path: Path) -> dict:
+def extract(path: Path, *, display_name=None) -> dict:
     try:
         doc = fitz.open(path)
     except (fitz.FileDataError, fitz.EmptyFileError) as exc:
@@ -196,7 +196,7 @@ def extract(path: Path) -> dict:
                 sheet.date, sheet.issue = published, issue
         if not (published and issue):
             warnings.append("Нет даты или номера в колонтитулах. Требуется проверка.")
-        file_date = re.search(r"(?<!\d)(\d{1,2})[.-](\d{1,2})(?!\d)", Path(path).stem)
+        file_date = re.search(r"(?<!\d)(\d{1,2})[.-](\d{1,2})(?!\d)", Path(display_name or path).stem)
         if published and file_date:
             expected = date.fromisoformat(published)
             if (expected.day, expected.month) != tuple(map(int, file_date.groups())):
