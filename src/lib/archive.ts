@@ -56,8 +56,11 @@ export function archive(form: HTMLFormElement) {
     event.preventDefault();
     render();
   };
-  form.onreset = () => {
-    queueMicrotask(() => { render(); search.focus(); });
+  form.onreset = event => {
+    event.preventDefault();
+    for (const field of fields) field.value = '';
+    render();
+    search.focus();
   };
   empty.querySelector('button')!.onclick = () => form.reset();
   render();

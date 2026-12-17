@@ -57,7 +57,7 @@ async function visit(browser, [width, height], js = true) {
     await page.goto('/');
     await check('home');
     if (!empty && width === 1280 && height === 800) {
-      for (const item of [locator('h1').first(), locator('.hero-copy h2'), locator('.hero-copy p'), page.getByText(/^Читать/).first()]) {
+      for (const item of [locator('h1').first(), locator('.front-lead h2 a'), page.getByRole('link', {name:'Все публикации'})]) {
         const rect = await item.boundingBox();
         assert(rect && rect.y+rect.height <= height, 'Первый экран');
       }
@@ -68,8 +68,8 @@ async function visit(browser, [width, height], js = true) {
       await check('dark');
     }
     if (js && !touch) await page.keyboard.press('Control+k');
-    else if (touch) await locator('nav [href="/archive/"]').tap();
-    else await locator('nav [href="/archive/"]').click();
+    else if (touch) await locator('.site-header nav [href="/archive/"]').tap();
+    else await locator('.site-header nav [href="/archive/"]').click();
     await page.waitForURL('**/archive/**');
     await page.waitForLoadState('load');
     await check('archive');
