@@ -2,6 +2,102 @@
   {
     "author": "Сергей Савенко",
     "authorRole": "author",
+    "category": "Поддержка",
+    "genre": "Информационная заметка",
+    "id": "b66cf8c4ca9c7e8a3995d0d187545771",
+    "issueNumber": "141",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-12-16",
+    "publisher": "Красный воин",
+    "slug": "po-zayavkam-boytsov",
+    "title": "По заявкам бойцов",
+    "newspaperCrop": "/media/b66cf8c4ca9c7e8a3995d0d187545771-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Рядом с ветераном",
+    "genre": "Информационная заметка",
+    "id": "f434bcd07ed70555f7adea591fea9af2",
+    "issueNumber": "141",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-12-16",
+    "publisher": "Красный воин",
+    "slug": "kostyum-dlya-komfortnoy-zhizni",
+    "title": "Костюм для комфортной жизни",
+    "newspaperCrop": "/media/f434bcd07ed70555f7adea591fea9af2-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Помощь фронту",
+    "genre": "Информационная заметка",
+    "id": "5612c7721ddb8c8ed662b56716529b26",
+    "issueNumber": "141",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-12-16",
+    "publisher": "Красный воин",
+    "slug": "posle-dezhurstva",
+    "title": "После дежурства",
+    "newspaperCrop": "/media/5612c7721ddb8c8ed662b56716529b26-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Поддержка",
+    "genre": "Информационная заметка",
+    "id": "7e9aeca303e3fb4a5aefca4a11a97412",
+    "issueNumber": "132",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-11-25",
+    "publisher": "Красный воин",
+    "slug": "s-pesney-ot-palaty-k-palate",
+    "title": "С песней от палаты к палате",
+    "newspaperCrop": "/media/7e9aeca303e3fb4a5aefca4a11a97412-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Взаимодействие",
+    "genre": "Информационная заметка",
+    "id": "992d85db5d969ea1d473c54deb9ceea2",
+    "issueNumber": "132",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-11-25",
+    "publisher": "Красный воин",
+    "slug": "kazhdaya-veshch-kak-slovo-podderzhki",
+    "title": "Каждая вещь — как слово поддержки",
+    "newspaperCrop": "/media/992d85db5d969ea1d473c54deb9ceea2-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Из российской глубинки",
+    "genre": "Информационная заметка",
+    "id": "770016966ff0326cc7b251ecac1a3f4f",
+    "issueNumber": "132",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-11-25",
+    "publisher": "Красный воин",
+    "slug": "posylki-iz-biblioteki",
+    "title": "Посылки из библиотеки",
+    "newspaperCrop": "/media/770016966ff0326cc7b251ecac1a3f4f-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
     "category": "По зову сердца",
     "genre": "Информационная заметка",
     "id": "f4c5c4ca8d345ece25cc2ac6de85ed9e",
@@ -81,6 +177,86 @@
         "src": "/media/fe0be0992ed7dda0be175b1e1c2f0ba0-1.webp"
       }
     ]
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Воронеж",
+    "genre": "Информационная заметка",
+    "id": "4e1feaf4f69e864e2734a23dccf47932",
+    "issueNumber": "128",
+    "pageNumber": [
+      6
+    ],
+    "publicationDate": "2026-11-16",
+    "publisher": "Красный воин",
+    "slug": "po-zayavkam-zemlyakov",
+    "title": "По заявкам земляков",
+    "newspaperCrop": "/media/4e1feaf4f69e864e2734a23dccf47932-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Надёжный тыл",
+    "genre": "Информационная заметка",
+    "id": "c95ba8b108e9cf1cedab34cc6877f4a4",
+    "issueNumber": "126",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-11-11",
+    "publisher": "Красный воин",
+    "slug": "sila-v-edinstve",
+    "title": "Сила — в единстве",
+    "newspaperCrop": "/media/c95ba8b108e9cf1cedab34cc6877f4a4-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Гражданская позиция",
+    "genre": "Информационная заметка",
+    "id": "cce5f2dcca9c92e908bae472fa7d1c22",
+    "issueNumber": "126",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-11-11",
+    "publisher": "Красный воин",
+    "slug": "dorogoy-miloserdiya",
+    "title": "Дорогой милосердия",
+    "newspaperCrop": "/media/cce5f2dcca9c92e908bae472fa7d1c22-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Поддержка",
+    "genre": "Информационная заметка",
+    "id": "cbe7de0611f02610c9b4287a4612b2f5",
+    "issueNumber": "126",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-11-11",
+    "publisher": "Красный воин",
+    "slug": "ryukzak-sobirayut-vmeste",
+    "title": "Рюкзак собирают вместе",
+    "newspaperCrop": "/media/cbe7de0611f02610c9b4287a4612b2f5-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Поддержка",
+    "genre": "Информационная заметка",
+    "id": "1f411efd519fb5559bc35e39605780b1",
+    "issueNumber": "124",
+    "pageNumber": [
+      6
+    ],
+    "publicationDate": "2026-11-06",
+    "publisher": "Красный воин",
+    "slug": "posylki-iz-rodnogo-instituta",
+    "title": "Посылки из родного института",
+    "newspaperCrop": "/media/1f411efd519fb5559bc35e39605780b1-crop.webp"
   },
   {
     "author": "Сергей Савенко",
