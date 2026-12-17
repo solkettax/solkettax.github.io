@@ -11,7 +11,7 @@ const limit = 1_000_000_000
 const media = /^\/media\/[\w-]+\.webp$/
 const bundle = /^\/_astro\/[\w.-]+\.(?:css|js)$/
 const font = /^\/fonts\/(?:manrope|literata)-(?:LICENSE\.txt|(?:latin|cyrillic)-wght-(?:normal|italic)\.woff2)$/
-const privateField = /sourceFileId|sourceHash|sourceRevision|sourcePath|detectedSignature|confidence|reviewStatus|extractionMethod|boundingBoxes|manualOverrides|processingErrors|approvalHistory|createdAt|photoBoxes|candidateId|sourceMissing|sourceChanged|needsReview|sourceStatus|revisedAt/i
+const privateField = /sourceFileId|sourceHash|sourceRevision|sourcePath|detectedSignature|confidence|reviewStatus|extractionMethod|boundingBoxes|manualOverrides|processingErrors|approvalHistory|createdAt|sourceKind|photoBoxes|candidateId|sourceMissing|sourceChanged|needsReview|sourceStatus|revisedAt/i
 const secret = /(?:PRIVATE|SECRET)[_ -]?(?:MARKER|SENTINEL|CANARY)|-----BEGIN [\w ]*PRIVATE KEY-----|github_pat_|gh[pousr]_\w{30}|AIza[\w-]{35}|AKIA[A-Z\d]{16}|sk-(?:proj-)?[\w-]{40}/i
 const unsafe = /(?:file:\/\/|[a-z]:[\\/](?:Users|Documents|Windows)[\\/]|\/(?:workspace|home|tmp|Users)\/|\b(?:localhost|127\.0\.0\.1|0\.0\.0\.0)\b|(?:drive|docs)\.google\.com|sourceMappingURL\s*=|data:application\/pdf|%PDF-|JVBERi0)/i
 
@@ -33,8 +33,8 @@ const positive = n => Number.isSafeInteger(n) && n > 0
 const exact = (obj, keys) => obj && typeof obj === 'object' && !Array.isArray(obj) &&
   Object.keys(obj).every(k => keys.includes(k))
 
-const required = ['id','slug','title','author','authorRole','publicationDate','publisher','issueNumber','genre']
-const optional = ['subtitle','description','content','category','updatedAt']
+const required = ['id','slug','title','author','authorRole','publicationDate','publisher','genre']
+const optional = ['issueNumber','subtitle','description','content','category','updatedAt']
 const arrays = ['coauthors','regions','tags','imageCredits']
 const numbers = ['wordCount','characterCount','readingTime']
 const fields = [...required,...optional,...arrays,...numbers,'pageNumber','images','publicSourceUrl','newspaperCrop','featured']
@@ -57,7 +57,14 @@ export function validateWork(work) {
   const date = work.publicationDate
   ensure(/^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) &&
     new Date(date).toISOString().slice(0,10) === date)
-  ensure(Array.isArray(work.pageNumber) && work.pageNumber.length && work.pageNumber.every(positive))
+  const print = 'issueNumber' in work || 'pageNumber' in work
+  if (print) {
+    ensure(nonempty(work.issueNumber) && Array.isArray(work.pageNumber) &&
+      work.pageNumber.length && work.pageNumber.every(positive))
+  } else {
+    ensure('publicSourceUrl' in work && !('content' in work) &&
+      !('newspaperCrop' in work) && !('images' in work), 'Онлайн-карточке нужна ссылка на оригинал')
+  }
   for (const k of optional) if (k in work) ensure(typeof work[k] === 'string')
   for (const k of arrays) if (k in work) ensure(stringArray(work[k]))
   for (const k of numbers) if (k in work) ensure(positive(work[k]) || work[k] === 0)

@@ -17,7 +17,7 @@ ROLES = {"author", "coauthor", "page_editor", "page_coeditor", "photographer"}
 PARTS = {"card", "text", "images", "crop"}
 STRINGS = {"title", "subtitle", "description", "author", "authorRole", "publicationDate",
            "publisher", "issueNumber", "genre", "category", "publicSourceUrl"}
-REQUIRED = {"title", "author", "authorRole", "publicationDate", "publisher", "issueNumber", "genre"}
+REQUIRED = {"title", "author", "authorRole", "publicationDate", "publisher", "genre"}
 ARRAYS = {"coauthors", "regions", "tags"}
 EDITABLE = STRINGS | ARRAYS | {"content", "pageNumber", "featured", "boundingBoxes",
                                "photoBoxes", "imageCredits", "photoAlts", "photoCaptions"}
@@ -78,8 +78,14 @@ def project(row, parts):
     if "publicSourceUrl" in out and not public_url(out["publicSourceUrl"]):
         raise ValueError("Разрешена только открытая ссылка HTTPS без параметров")
     pages = out.get("pageNumber")
-    if type(pages) is not list or not pages or not all(type(p) is int and p > 0 for p in pages):
-        raise ValueError("Укажите печатные полосы списком положительных целых чисел")
+    print_issue = "issueNumber" in out or "pageNumber" in out
+    if print_issue:
+        if not isinstance(out.get("issueNumber"), str) or not out["issueNumber"].strip():
+            raise ValueError("Укажите номер печатного выпуска")
+        if type(pages) is not list or not pages or not all(type(p) is int and p > 0 for p in pages):
+            raise ValueError("Укажите печатные полосы списком положительных целых чисел")
+    elif "publicSourceUrl" not in out or parts != ["card"]:
+        raise ValueError("Онлайн-публикация допускает только карточку со ссылкой на оригинал")
     for k, v in out.items():
         if k in ARRAYS | {"imageCredits"}:
             ok = isinstance(v, list) and all(valid_string(s) for s in v)

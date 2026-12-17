@@ -122,6 +122,10 @@ def layout_changes(home, row):
     """Keep automatic text separate from manual text so a replacement can reflow it."""
     from ..layout import reflow
     values = row["manualOverrides"]
+    if row.get("sourceKind") == "web":
+        if row.get("boundingBoxes") or row.get("photoBoxes") or row.get("content"):
+            raise ValueError("Онлайн-карточка содержит только ссылку и редакционные сведения")
+        return
     path = snapshot(home, row)
     with pdf.open(path) as doc:
         for key in ("boundingBoxes", "photoBoxes"):

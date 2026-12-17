@@ -101,18 +101,23 @@ def sheet(home, chain, source):
     visuals = []
     original_pages = []
     try:
-        path = snapshot(home, row)
-        with pdf.open(path) as doc:
-            indices = sorted({b[0] for k in ("boundingBoxes", "photoBoxes") for b in row.get(k, [])})
-            for index in indices:
-                if index in range(len(doc)):
-                    original_pages.append(original(doc[index], row))
-        if row.get("boundingBoxes"):
-            visuals.append(image_tag(render_crop(path, row, False), "Вырезка без фотографий"))
-            if row.get("photoBoxes"):
-                visuals.append(image_tag(render_crop(path, row, True), "Вырезка с выбранными фотографиями"))
-        for i, box in enumerate(row.get("photoBoxes", []), 1):
-            visuals.append(image_tag(crop(path, [box]), f"Фотография {i} · {box}"))
+        if row.get("sourceKind") == "web":
+            visuals.append("<p>Карточка онлайн-публикации. Сверьте автора, дату и ссылку на оригинал.</p>")
+            path = None
+        else:
+            path = snapshot(home, row)
+        if path:
+            with pdf.open(path) as doc:
+                indices = sorted({b[0] for k in ("boundingBoxes", "photoBoxes") for b in row.get(k, [])})
+                for index in indices:
+                    if index in range(len(doc)):
+                        original_pages.append(original(doc[index], row))
+            if row.get("boundingBoxes"):
+                visuals.append(image_tag(render_crop(path, row, False), "Вырезка без фотографий"))
+                if row.get("photoBoxes"):
+                    visuals.append(image_tag(render_crop(path, row, True), "Вырезка с выбранными фотографиями"))
+            for i, box in enumerate(row.get("photoBoxes", []), 1):
+                visuals.append(image_tag(crop(path, [box]), f"Фотография {i} · {box}"))
     except (ValueError, OSError, RuntimeError) as err:
         visuals.append('<b>' + escape(str(err)) + '</b>')
     return HEAD + f"""

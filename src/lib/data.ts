@@ -10,8 +10,8 @@ export interface Work {
   authorRole: string;
   publicationDate: string;
   publisher: string;
-  issueNumber: string;
-  pageNumber: number[];
+  issueNumber?: string;
+  pageNumber?: number[];
   genre: string;
   subtitle?: string;
   description?: string;

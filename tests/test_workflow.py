@@ -223,3 +223,30 @@ def test_five_works(cli, tmp_path):
             assert title == work['title']
         approve(cli, work)
     assert len(export(cli, tmp_path)) == 5
+
+
+def test_web_card_in_catalogue(tmp_path, monkeypatch):
+    from importer import storage as storage
+    from importer.web import register
+    from importer.export import export as export_catalogue
+
+    monkeypatch.setenv("PRESS_HOME", str(tmp_path / "private"))
+    home = storage.private_home()
+    state = storage.read(home)
+    source = tmp_path / "saved.html"
+    source.write_text("<html><script>PRIVATE_CANARY</script></html>", encoding="utf-8")
+    fields = dict(title="Старый мост", author="Редактор", authorRole="author",
+                  publicationDate="2030-07-14", publisher="Газета", genre="Заметка",
+                  publicSourceUrl="https://example.org/archive/bridge")
+    record = register(home, state, source, fields)
+    assert register(home, state, source, fields)["id"] == record["id"]
+    assert record["reviewStatus"] == "needs_review"
+    with pytest.raises(ValueError):
+        storage.decide(state, record, record["revision"], ["card", "text"])
+    storage.decide(state, record, record["revision"], ["card"])
+    output = tmp_path / "export"
+    assert export_catalogue(home, state, output) == 1
+    result, = json.loads((output / "publications.json").read_text())
+    assert result["publicSourceUrl"] == fields["publicSourceUrl"]
+    assert {"issueNumber", "pageNumber", "sourceKind"}.isdisjoint(result)
+    assert not list((output / "media").iterdir())

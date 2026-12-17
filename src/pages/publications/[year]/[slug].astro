@@ -33,7 +33,7 @@ const blurb = [title, publisher, date, issueLabel(work), excerpt(work)].filter(B
         {category && category !== genre && <span>{genre}</span>}
         <time datetime={publicationDate}>{date}</time>
         <span>{publisher}</span>
-        <span>{issueLabel(work)}</span>
+        {issueLabel(work) && <span>{issueLabel(work)}</span>}
       </div>
       <h1>{title}</h1>
       {subtitle && <p class="subtitle">{subtitle}</p>}

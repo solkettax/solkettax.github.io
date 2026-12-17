@@ -8,6 +8,7 @@ const pageWork = showRole && work.authorRole.startsWith('page_') && Boolean(work
 const photo = pageWork ? undefined : work.images?.[0];
 const src = photo?.src || work.newspaperCrop;
 const href = pathFor(work);
+const {issueNumber, pageNumber} = work;
 const portrait = src && imageProps(src).height > imageProps(src).width;
 const fields = searchable ? {
   'data-title': work.title,
@@ -28,8 +29,10 @@ const fields = searchable ? {
     <img {...imageProps(src)} src={src} sizes="(max-width: 720px) 90vw, 33vw"
       alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
   </a> : <a class="thumb type-art" href={href} tabindex="-1" aria-hidden="true">
-    <span>№ {work.issueNumber.replace(/^№\s*/, '')}</span>
-    <small>{work.pageNumber.length > 1 ? 'Полосы' : 'Полоса'} {work.pageNumber.join(', ')}</small>
+    {issueNumber && pageNumber ? <>
+      <span>№ {issueNumber.replace(/^№\s*/, '')}</span>
+      <small>{pageNumber.length > 1 ? 'Полосы' : 'Полоса'} {pageNumber.join(', ')}</small>
+    </> : <small>{work.publisher}</small>}
   </a>}
   <div class="card-copy">
     <Meta work={work} />

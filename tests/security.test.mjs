@@ -144,3 +144,13 @@ test('CLI скрывает имя лишнего файла и ошибки с �
     write('publications.json', JSON.stringify([card]), content)
   }
 })
+
+test('Онлайн-материал экспортирует только карточку со ссылкой', () => {
+  const { issueNumber, pageNumber, ...online } = card
+  const work = {...online, publicSourceUrl:'https://example.org/article'}
+  validateWork(work)
+  for(const variant of [
+    online, {...work, issueNumber}, {...work, pageNumber},
+    {...work, content:'Черновик'}, {...work, images:[image]}, {...work, newspaperCrop:image.src},
+  ]) assert.throws(() => validateWork(variant))
+})

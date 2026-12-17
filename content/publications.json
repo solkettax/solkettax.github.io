@@ -29,6 +29,62 @@
   {
     "author": "Сергей Савенко",
     "authorRole": "author",
+    "category": "Милосердие",
+    "coauthors": [],
+    "genre": "Информационная заметка",
+    "id": "38052cf8410fcd04f434f163a131d84b",
+    "issueNumber": "129",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-11-18",
+    "publisher": "Красный воин",
+    "slug": "ot-chistogo-serdtsa",
+    "subtitle": "Даже вдали от дома бойцы чувствуют поддержку тех, кто ждёт их возвращения",
+    "title": "От чистого сердца",
+    "imageCredits": [
+      "Сайт Союза женщин России"
+    ],
+    "newspaperCrop": "/media/38052cf8410fcd04f434f163a131d84b-crop.webp",
+    "images": [
+      {
+        "alt": "Участницы женсовета с домашней выпечкой",
+        "caption": "Домашняя выпечка для тех, кому сейчас особенно важны забота и поддержка.",
+        "src": "/media/38052cf8410fcd04f434f163a131d84b-1.webp"
+      }
+    ]
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "Поддержка",
+    "coauthors": [],
+    "genre": "Информационная заметка",
+    "id": "fe0be0992ed7dda0be175b1e1c2f0ba0",
+    "issueNumber": "129",
+    "pageNumber": [
+      7
+    ],
+    "publicationDate": "2026-11-18",
+    "publisher": "Красный воин",
+    "slug": "chtoby-zima-ne-zastala-vrasplokh",
+    "subtitle": "Добровольцы «Курского рубежа» помогают жителям приграничья подготовить дома к холодам",
+    "title": "Чтобы зима не застала врасплох",
+    "imageCredits": [
+      "«Кастюкевич Live»"
+    ],
+    "newspaperCrop": "/media/fe0be0992ed7dda0be175b1e1c2f0ba0-crop.webp",
+    "images": [
+      {
+        "alt": "Доброволец устанавливает крыльцо перед входом в дом",
+        "caption": "Добровольцы «Курского рубежа» устанавливают крыльцо у дома Ольги Радевич.",
+        "src": "/media/fe0be0992ed7dda0be175b1e1c2f0ba0-1.webp"
+      }
+    ]
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
     "category": "Дата",
     "coauthors": [],
     "description": "Евгений Козак о работе финансистов округа, военных вузах и защите от мошенников.",
@@ -88,5 +144,54 @@
         "src": "/media/f2ac2f992325ff67d33339216be056f0-1.webp"
       }
     ]
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "genre": "Информационная заметка",
+    "id": "a3f7c1b4da1b92e9e57fce76a4d8183a",
+    "publicSourceUrl": "https://rg.ru/2026/03/02/amerikanskie-naemniki-massovo-lgut-pro-boevoj-opyt-dlia-sluzhby-v-vsu.html",
+    "publicationDate": "2026-03-02",
+    "publisher": "Российская газета",
+    "slug": "amerikanskie-naemniki-massovo-lgut-pro-boevoy-opyt-dlya-sluzhby-v-vsu",
+    "title": "Американские наемники массово лгут про боевой опыт для службы в ВСУ"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "genre": "Информационная заметка",
+    "id": "22902e57e4db8f194c954b45ef121ddc",
+    "publicSourceUrl": "https://rg.ru/2026/02/27/reg-sibfo/v-krasnoiarske-spasli-golodnogo-malysha-kotoryj-nahodilsia-odin-v-griaznoj-kvartire.html",
+    "publicationDate": "2026-02-27",
+    "publisher": "Российская газета",
+    "slug": "v-krasnoyarske-spasli-golodnogo-malysha-kotoryy-nakhodilsya-odin-v-gryaznoy-kvartire",
+    "title": "В Красноярске спасли голодного малыша, который находился один в грязной квартире"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "genre": "Информационная заметка",
+    "id": "40df24a88ce4c6a27e9ea973af5a67fc",
+    "publicSourceUrl": "https://rg.ru/2026/02/26/reg-szfo/v-sankt-peterburg-netrezvyj-voditel-na-karsheringe-pytalsia-ujti-ot-pogoni.html",
+    "publicationDate": "2026-02-26",
+    "publisher": "Российская газета",
+    "slug": "pogonya-so-strel-boy-v-peterburge-netrezvyy-voditel-bez-prav-pytalsya-uyti-ot-dps-na",
+    "title": "Погоня со стрельбой в Петербурге: Нетрезвый водитель без прав пытался уйти от ДПС на каршеринге"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
+    "category": "На весь мир",
+    "genre": "Информационная заметка",
+    "id": "da58faf97ae5ae3ab898505b2f29b188",
+    "issueNumber": "189",
+    "pageNumber": [
+      4
+    ],
+    "publicationDate": "2025-10-08",
+    "publisher": "Вечерняя Москва",
+    "slug": "strana-voskhodyashchego-solntsa-mozhet-zatmit-vashington",
+    "title": "Страна восходящего солнца может затмить Вашингтон",
+    "newspaperCrop": "/media/da58faf97ae5ae3ab898505b2f29b188-crop.webp"
   }
 ]
