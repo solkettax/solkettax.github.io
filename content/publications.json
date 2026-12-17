@@ -324,6 +324,24 @@
   {
     "author": "Сергей Савенко",
     "authorRole": "author",
+    "category": "Один из военного университета",
+    "coauthors": [],
+    "genre": "Зарисовка",
+    "id": "322a7cff1eb97aa9d92d4505cf812657",
+    "issueNumber": "116 (226860)",
+    "pageNumber": [
+      5
+    ],
+    "publicationDate": "2026-10-16",
+    "publisher": "Красный воин",
+    "slug": "ya-mogu-bol-she-ya-khochu-bol-she",
+    "subtitle": "Рядовой Иван с позывным «Тамада» прошёл Сирию, Курск и Херсон, а теперь учится понимать людей и помогать тем, кто вернулся из зоны проведения специальной военной операции",
+    "title": "«Я могу больше, я хочу больше»",
+    "newspaperCrop": "/media/322a7cff1eb97aa9d92d4505cf812657-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
     "genre": "Информационная заметка",
     "id": "a3f7c1b4da1b92e9e57fce76a4d8183a",
     "publicSourceUrl": "https://rg.ru/2026/03/02/amerikanskie-naemniki-massovo-lgut-pro-boevoj-opyt-dlia-sluzhby-v-vsu.html",
