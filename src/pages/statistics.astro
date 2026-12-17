@@ -13,6 +13,7 @@ function breakdown(field: 'genre' | 'publisher') {
     countB - countA || labelA.localeCompare(labelB, 'ru'));
 }
 
+const archiveHref = (filters: Record<string, string>) => `/archive/?${new URLSearchParams(filters)}`;
 const genres = breakdown('genre');
 const publishers = breakdown('publisher');
 const byYear = new Map<string, Work[]>();
@@ -39,6 +40,7 @@ const monthMax = Math.max(1, ...years.flatMap(({ rows }) => rows.map(([, count])
     <a href="/archive/">← Архив публикаций</a>
     <h1>Статистика публикаций</h1>
     <p>По датам публикации в архиве.</p>
+    <noscript><p>Ссылки ведут в архив. Для применения фильтров нужен JavaScript.</p></noscript>
   </header>
   <dl class="totals">
     <div><dt>Опубликованные работы</dt><dd>{items.length}</dd></div>
@@ -48,18 +50,19 @@ const monthMax = Math.max(1, ...years.flatMap(({ rows }) => rows.map(([, count])
     <div class="breakdowns">
       <section aria-labelledby="genres-heading">
         <h2 id="genres-heading">По жанрам</h2>
-        <CountTable heading="Жанр" rows={genres} max={items.length} />
+        <CountTable heading="Жанр" rows={genres} max={items.length} archiveHref={genre => archiveHref({ genre })} />
       </section>
       <section aria-labelledby="publishers-heading">
         <h2 id="publishers-heading">По изданиям</h2>
-        <CountTable heading="Издание" rows={publishers} max={items.length} />
+        <CountTable heading="Издание" rows={publishers} max={items.length} archiveHref={publisher => archiveHref({ publisher })} />
       </section>
     </div>
     <section aria-labelledby="months-heading" class="by-month">
       <h2 id="months-heading">По месяцам</h2>
       {years.map(({ year, total, rows }, index) => <details name="publication-year" open={index === 0}>
         <summary>{year} <span>Публикаций за год: {total}</span></summary>
-        <CountTable heading="Месяц" rows={rows} max={monthMax} />
+        <CountTable heading="Месяц" rows={rows} max={monthMax}
+          archiveHref={(_, month) => archiveHref({ year, month: String(month + 1).padStart(2, '0') })} />
       </details>)}
     </section>
   </div> : <p class="empty-note">В архиве пока нет опубликованных работ.</p>}

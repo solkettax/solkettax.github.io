@@ -3,14 +3,17 @@ interface Props {
   heading: string;
   rows: [string, number][];
   max: number;
+  archiveHref: (label: string, index: number) => string;
 }
-const { heading, rows, max } = Astro.props;
+const { heading, rows, max, archiveHref } = Astro.props;
 ---
 <table>
   <thead><tr><th scope="col">{heading}</th><th scope="col">Публикации</th></tr></thead>
   <tbody>
-    {rows.map(([label, count]) => <tr>
-      <th scope="row">{label}</th>
+    {rows.map(([label, count], index) => <tr>
+      <th scope="row">
+        {count > 0 ? <a href={archiveHref(label, index)} aria-label={`${label}, публикаций: ${count}`}>{label}</a> : label}
+      </th>
       <td>
         <div class="count">
           <meter aria-hidden="true" min="0" max={max} value={count}></meter>
@@ -26,6 +29,12 @@ const { heading, rows, max } = Astro.props;
   thead th { font-weight: 700; color: var(--color-muted); }
   thead th:last-child { width: 38%; text-align: end; }
   tbody th { font-weight: 600; overflow-wrap: anywhere; padding-inline-end: .5rem; }
+  tbody tr { position: relative; }
+  tbody tr:has(a:hover) { background: var(--color-mount); }
+  tbody a { color: var(--color-accent); text-decoration: underline; text-underline-offset: .2em; }
+  tbody a::after { content: ""; position: absolute; inset: 0; }
+  tbody a:focus-visible { outline: none; }
+  tbody a:focus-visible::after { outline: 2px solid var(--color-focus); outline-offset: -2px; }
   .count { display: grid; grid-template-columns: minmax(0, 1fr) 2.5ch; align-items: center; gap: .45rem; text-align: end; font-variant-numeric: tabular-nums; }
   meter { appearance: none; display: block; width: 100%; height: .45rem; border: 0; background: var(--color-mount); }
   meter::-webkit-meter-bar { background: var(--color-mount); border: 0; border-radius: 0; }
