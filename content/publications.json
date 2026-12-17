@@ -342,6 +342,24 @@
   {
     "author": "Сергей Савенко",
     "authorRole": "author",
+    "category": "Один из многих",
+    "coauthors": [],
+    "genre": "Статья",
+    "id": "318d8c825402b505a53434347c7e9871",
+    "issueNumber": "67 (22811)",
+    "pageNumber": [
+      5
+    ],
+    "publicationDate": "2026-06-24",
+    "publisher": "Красный воин",
+    "slug": "ty-tam-gde-dolzhen-byt",
+    "subtitle": "Владислава Ш. невозможно не заметить. Он выделяется в курсантском строю",
+    "title": "«Ты там, где должен быть»",
+    "newspaperCrop": "/media/318d8c825402b505a53434347c7e9871-crop.webp"
+  },
+  {
+    "author": "Сергей Савенко",
+    "authorRole": "author",
     "genre": "Информационная заметка",
     "id": "a3f7c1b4da1b92e9e57fce76a4d8183a",
     "publicSourceUrl": "https://rg.ru/2026/03/02/amerikanskie-naemniki-massovo-lgut-pro-boevoj-opyt-dlia-sluzhby-v-vsu.html",
