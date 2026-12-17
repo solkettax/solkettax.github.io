@@ -32,7 +32,7 @@ try {
   });
   if(child.error) throw child.error;
   if(child.status!==0) throw Error('Сборка Astro прервана');
-  const pages = ['/','/archive/','/about/',...items.map(w=>'/publications/'+w.publicationDate.slice(0,4)+'/'+w.slug+'/')];
+  const pages = ['/','/archive/','/statistics/','/about/',...items.map(w=>'/publications/'+w.publicationDate.slice(0,4)+'/'+w.slug+'/')];
   const xml=pages.map(url=>'<url><loc>'+origin+url+'</loc></url>').join('\n');
   writeFileSync(join(stage,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+xml+'</urlset>');
   writeFileSync(join(stage,'robots.txt'),local?'User-agent: *\nDisallow: /\n':'User-agent: *\nAllow: /\nSitemap: '+origin+'/sitemap.xml\n');

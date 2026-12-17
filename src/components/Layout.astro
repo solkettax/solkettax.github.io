@@ -29,7 +29,7 @@ const schema = isArticle ? {
   '@type': 'CreativeWork', name: work.title, description, datePublished: work.publicationDate,
   contributor: {'@type': 'Role', roleName: roles[work.authorRole], contributor: person}, url: canonical,
 } : {
-  '@type': Astro.url.pathname === '/archive/' ? 'CollectionPage' : 'ProfilePage',
+  '@type': ['/archive/', '/statistics/'].includes(Astro.url.pathname) ? 'CollectionPage' : 'ProfilePage',
   name: title, mainEntity: person, url: canonical,
 };
 const nav = [['/', 'Главная'], ['/archive/', 'Архив'], ['/about/', 'Об авторе']];

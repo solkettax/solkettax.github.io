@@ -27,6 +27,7 @@ const filters = [
       <button class="icon" aria-label="Список" title="Список" data-view="list" aria-pressed="false"><Icon name="list"/></button>
     </div>}
   </div>
+  <a class="statistics-link" href="/statistics/">Статистика публикаций <Icon name="arrow" /></a>
   {items.length ? <>
     <form class="filters js-only" role="search" autocomplete="off">
       <label class="search-box">
@@ -62,3 +63,8 @@ const filters = [
   const form = document.querySelector<HTMLFormElement>('.filters');
   if (form) archive(form);
 </script>
+
+<style>
+  .statistics-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: var(--text-sm); font-weight: 700; color: var(--color-accent); text-decoration: underline; text-underline-offset: .2em; }
+  .statistics-link svg { width: 1rem; }
+</style>

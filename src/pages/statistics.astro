@@ -1,0 +1,89 @@
+---
+import Layout from '../components/Layout.astro';
+import CountTable from '../components/CountTable.astro';
+import { items, type Work } from '../lib/data';
+
+function breakdown(field: 'genre' | 'publisher') {
+  const counts = new Map<string, number>();
+  for (const item of items) {
+    const label = item[field];
+    counts.set(label, (counts.get(label) ?? 0) + 1);
+  }
+  return [...counts].sort(([labelA, countA], [labelB, countB]) =>
+    countB - countA || labelA.localeCompare(labelB, 'ru'));
+}
+
+const genres = breakdown('genre');
+const publishers = breakdown('publisher');
+const byYear = new Map<string, Work[]>();
+for (const work of items) {
+  const year = work.publicationDate.slice(0, 4);
+  const yearWorks = byYear.get(year) ?? [];
+  yearWorks.push(work);
+  byYear.set(year, yearWorks);
+}
+const monthNames = new Intl.DateTimeFormat('ru-RU', { month: 'long', timeZone: 'UTC' });
+const years = [...byYear].sort(([a], [b]) => b.localeCompare(a)).map(([year, works]) => {
+  const rows: [string, number][] = Array.from({ length: 12 }, (_, month) => [
+    monthNames.format(new Date(Date.UTC(2000, month, 1))),
+    0,
+  ]);
+  for (const work of works) rows[Number(work.publicationDate.slice(5, 7)) - 1][1]++;
+  return { year, total: works.length, rows };
+});
+const monthMax = Math.max(1, ...years.flatMap(({ rows }) => rows.map(([, count]) => count)));
+---
+<Layout title="Статистика публикаций — Сергей Савенко"
+  description="Публикации Сергея Савенко по жанрам, изданиям и месяцам выхода.">
+  <header class="statistics-head">
+    <a href="/archive/">← Архив публикаций</a>
+    <h1>Статистика публикаций</h1>
+    <p>По датам публикации в архиве.</p>
+  </header>
+  <dl class="totals">
+    <div><dt>Опубликованные работы</dt><dd>{items.length}</dd></div>
+    <div><dt>Жанры</dt><dd>{genres.length}</dd></div>
+  </dl>
+  {items.length ? <div class="statistics-columns">
+    <div class="breakdowns">
+      <section aria-labelledby="genres-heading">
+        <h2 id="genres-heading">По жанрам</h2>
+        <CountTable heading="Жанр" rows={genres} max={items.length} />
+      </section>
+      <section aria-labelledby="publishers-heading">
+        <h2 id="publishers-heading">По изданиям</h2>
+        <CountTable heading="Издание" rows={publishers} max={items.length} />
+      </section>
+    </div>
+    <section aria-labelledby="months-heading" class="by-month">
+      <h2 id="months-heading">По месяцам</h2>
+      {years.map(({ year, total, rows }, index) => <details name="publication-year" open={index === 0}>
+        <summary>{year} <span>Публикаций за год: {total}</span></summary>
+        <CountTable heading="Месяц" rows={rows} max={monthMax} />
+      </details>)}
+    </section>
+  </div> : <p class="empty-note">В архиве пока нет опубликованных работ.</p>}
+</Layout>
+<style>
+  .statistics-head { margin-block: var(--gap) 1.25rem; }
+  .statistics-head a { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); font-size: var(--text-sm); font-weight: 700; text-decoration: underline; text-underline-offset: .2em; }
+  .statistics-head h1 { margin-block: .4rem .75rem; text-wrap: initial; }
+  .statistics-head p { color: var(--color-muted); }
+  .totals { display: flex; flex-wrap: wrap; gap: .75rem clamp(1.5rem, 6vw, 5rem); border-block: 1px solid var(--color-rule); padding-block: 1rem; }
+  .totals dt { font-weight: 700; }
+  .totals dd { color: var(--color-accent); font: 600 clamp(2rem, 5vw, 3.4rem)/1.1 var(--font-display); font-variant-numeric: tabular-nums; }
+  .statistics-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); margin-top: var(--gap); }
+  .statistics-columns h2 { font-size: var(--text-title); margin-bottom: .7rem; }
+  .breakdowns section + section { margin-top: 1.65rem; }
+  .by-month { border-inline-start: 1px solid var(--color-rule); padding-inline-start: var(--gap); }
+  details { border-top: 1px solid var(--color-rule); }
+  details:last-child { border-bottom: 1px solid var(--color-rule); }
+  summary { min-height: 44px; padding-block: .65rem; cursor: pointer; font-weight: 800; }
+  summary span { margin-inline-start: .45rem; font-size: var(--text-sm); font-weight: 600; color: var(--color-muted); }
+  details[open] { padding-bottom: .65rem; }
+  .empty-note { margin-top: var(--gap); }
+  @media (max-width: 45rem) {
+    .statistics-columns { grid-template-columns: minmax(0, 1fr); }
+    .by-month { border-inline-start: 0; padding-inline-start: 0; }
+  }
+</style>

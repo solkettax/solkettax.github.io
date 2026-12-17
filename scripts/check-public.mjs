@@ -156,7 +156,7 @@ const decoder = new TextDecoder('utf-8', { fatal: true })
 export async function checkPublic(dist = 'dist', content = 'content') {
   const works = validateContent(content)
   const { files, bytes } = inventory(dist)
-  const allowed = new Set(['/index.html','/archive/index.html','/about/index.html','/404.html',
+  const allowed = new Set(['/index.html','/archive/index.html','/statistics/index.html','/about/index.html','/404.html',
     '/favicon.svg','/robots.txt','/sitemap.xml',...works.map(route)])
   const external = new Set()
   const index = new Set(works.map(searchText))

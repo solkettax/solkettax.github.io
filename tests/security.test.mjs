@@ -31,7 +31,7 @@ function fixture(t) {
     write('publications.json', JSON.stringify(works), content)
   }
   exportCard(card)
-  for (const f of ['index.html','about/index.html','archive/index.html','404.html',page])
+  for (const f of ['index.html','about/index.html','archive/index.html','statistics/index.html','404.html',page])
     write(f, '<!doctype html><a href="/archive/">Архив</a>')
   write('favicon.svg', '<svg></svg>')
   write('robots.txt', 'Sitemap: https://solkettax.github.io/sitemap.xml')
