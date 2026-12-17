@@ -57,7 +57,7 @@ async function visit(browser, [width, height], js = true) {
     await page.goto('/');
     await check('home');
     if (!empty && width === 1280 && height === 800) {
-      for (const item of [locator('h1').first(), locator('.front-lead h2 a'), page.getByRole('link', {name:'Все публикации'})]) {
+      for (const item of [locator('h1').first(), locator('.atlas-heading h2'), page.getByRole('link', {name:'Все публикации'})]) {
         const rect = await item.boundingBox();
         assert(rect && rect.y+rect.height <= height, 'Первый экран');
       }

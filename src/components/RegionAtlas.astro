@@ -1,0 +1,178 @@
+---
+import { items } from '../lib/data';
+import { dateLabel, pathFor } from '../lib/display';
+import outlines from '../lib/region-outlines.json';
+import regionPublications from '../lib/region-publications.json';
+
+const regions = regionPublications
+  .map(region => ({ ...region, works: items.filter(work => region.ids.includes(work.id)) }))
+  .filter(region => region.works.length);
+const byCode = new Map(regions.map(region => [region.code, region]));
+const markers = outlines.regions.flatMap(({ code, anchor, path }) => {
+  const region = byCode.get(code);
+  return region && anchor ? [{ ...region, path, x: anchor[0], y: anchor[1] }] : [];
+});
+const total = new Set(regions.flatMap(region => region.works.map(work => work.id))).size;
+---
+{regions.length > 0 && <section id="region-atlas" class="atlas" data-region-atlas aria-labelledby="region-atlas-title">
+  <header class="atlas-heading">
+    <h2 id="region-atlas-title">География публикаций</h2>
+    <p>{total} из {items.length} на карте</p>
+  </header>
+  <div class="atlas-ground">
+  <div class="atlas-layout">
+    <figure class="atlas-figure">
+      <svg viewBox={outlines.viewBox} role="group" aria-label="Географическая карта с отметками публикаций">
+        <g aria-hidden="true">
+          <path d={outlines.silhouette} class="silhouette" fill-rule="evenodd" />
+          <path d={outlines.ukraine} class="ukraine" fill-rule="evenodd" />
+        </g>
+        {markers.map(region => <a href={`#atlas-${region.id}`} data-region={region.id} aria-controls="atlas-panel"
+          aria-label={`${region.name}, публикаций: ${region.works.length}`}>
+          <path d={region.path} class="region-outline" fill-rule="evenodd" />
+          <circle class="badge-hit" cx={region.x} cy={region.y} r="46" />
+          <circle class="badge" cx={region.x} cy={region.y} r="30" />
+          <text x={region.x} y={region.y} text-anchor="middle" dominant-baseline="central" class="badge-count">{region.works.length}</text>
+        </a>)}
+      </svg>
+
+      <nav aria-label="Выбрать регион" class="atlas-regions">
+        {regions.map(region => <a href={`#atlas-${region.id}`} data-region={region.id} aria-controls="atlas-panel">
+          {region.name} <span>{region.works.length}</span>
+        </a>)}
+      </nav>
+    </figure>
+    <div class="atlas-panel" id="atlas-panel">
+      <div class="atlas-panel-clip">
+        <div class="atlas-panel-inner">
+          <a href="#region-atlas" class="atlas-close" data-atlas-close>Закрыть</a>
+          <div class="atlas-lists">
+            {regions.map(region => <section class="atlas-works" id={`atlas-${region.id}`} data-works={region.id}
+              aria-labelledby={`atlas-title-${region.id}`} tabindex="-1">
+              <h3 id={`atlas-title-${region.id}`}>{region.name}</h3>
+              <ul>
+                {region.works.map(work => <li>
+                  <a href={pathFor(work)}>{work.title}</a>
+                  <time datetime={work.publicationDate}>{dateLabel(work.publicationDate)}</time>
+                </li>)}
+              </ul>
+            </section>)}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+</section>}
+<script>
+  const atlas = document.querySelector<HTMLElement>('[data-region-atlas]');
+  if (atlas) {
+    const panel = atlas.querySelector<HTMLElement>('.atlas-panel')!;
+    const close = atlas.querySelector<HTMLAnchorElement>('[data-atlas-close]')!;
+    const lists = [...atlas.querySelectorAll<HTMLElement>('[data-works]')];
+    const controls = [...atlas.querySelectorAll<HTMLAnchorElement | SVGAElement>('[data-region]')];
+    let lastControl: HTMLAnchorElement | SVGAElement | undefined;
+    const select = (id: string) => {
+      const open = lists.some(list => list.dataset.works === id);
+      for (const control of controls) control.setAttribute('aria-expanded', String(open && control.dataset.region === id));
+      for (const list of lists) {
+        const active = open && list.dataset.works === id;
+        if (open) list.toggleAttribute('data-active', active);
+        list.inert = !active;
+      }
+      atlas.toggleAttribute('data-open', open);
+      panel.inert = !open;
+    };
+    function dismiss() {
+      select('');
+      lastControl?.focus({ preventScroll: true });
+    }
+    atlas.setAttribute('data-enhanced', '');
+    select(location.hash.startsWith('#atlas-') ? location.hash.slice(7) : '');
+    for (const control of controls) control.addEventListener('click', event => {
+      if (!(event instanceof MouseEvent) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      lastControl = control;
+      select(control.dataset.region ?? '');
+      if (event.detail === 0) close.focus({ preventScroll: true });
+    });
+    close.addEventListener('click', event => {
+      event.preventDefault();
+      dismiss();
+    });
+    atlas.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && atlas.hasAttribute('data-open')) {
+        event.preventDefault();
+        dismiss();
+      }
+    });
+  }
+</script>
+<style>
+  .atlas-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; margin-bottom: .7rem; }
+  .atlas-heading h2 { font: 800 var(--text-sm)/1.3 var(--font-body); letter-spacing: .045em; text-transform: uppercase; }
+  .atlas-heading p { color: var(--color-muted); font-size: .78rem; }
+  .atlas-ground {
+    --atlas-paper: color-mix(in srgb, var(--color-paper) 82%, var(--color-mount));
+    --atlas-ink: color-mix(in srgb, var(--color-mount) 63%, var(--color-accent));
+    padding: clamp(.5rem, 1.5vw, 1.25rem);
+    background-color: var(--atlas-paper);
+    background-image: repeating-linear-gradient(0deg, transparent 0 31px, color-mix(in srgb, var(--color-rule) 18%, transparent) 31px 32px);
+  }
+  :global([data-theme=dark]) .atlas-ground { --atlas-ink: #385747; }
+  .atlas-layout { display: grid; gap: .55rem; align-items: start; }
+  .atlas-figure { min-width: 0; }
+  svg { display: block; width: 100%; height: auto; }
+  .silhouette, .ukraine { fill: var(--atlas-ink); }
+  .region-outline { fill: transparent; stroke: transparent; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  svg a:is(:focus-visible,[aria-expanded=true]) .region-outline {
+    fill: color-mix(in srgb, var(--color-accent) 25%, transparent);
+    stroke: var(--color-accent);
+  }
+  .badge-hit { fill: transparent; }
+  .badge { fill: var(--color-marker); stroke: var(--color-thorn); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
+  .badge-count { fill: #14231d; font: 800 38px var(--font-body); pointer-events: none; }
+  svg a:is(:focus-visible,[aria-expanded=true]) .badge { stroke: var(--color-ink); stroke-width: 3; }
+  .atlas-regions { display: flex; flex-wrap: wrap; gap: 0 .65rem; margin-top: .25rem; }
+  .atlas-regions a, .atlas-close { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; color: var(--color-accent); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: .2em; }
+  .atlas-regions a[aria-expanded=true] { font-weight: 800; }
+  .atlas-regions span { font-variant-numeric: tabular-nums; }
+  .atlas-panel { display: grid; grid-template-rows: 0fr; min-width: 0; opacity: 0; visibility: hidden; }
+  .atlas-panel-clip { min-height: 0; overflow: hidden; }
+  .atlas-panel-inner { border-top: 1px solid var(--color-rule); padding: .2rem .2rem .25rem; }
+  .atlas-close { min-height: 36px; padding-inline: .2rem; }
+  .atlas-lists { display: grid; }
+  .atlas-works { grid-area: 1 / 1; margin: 0; min-width: 0; visibility: hidden; padding: .2rem; }
+  .atlas-works h3 { font-size: 1.05rem; text-wrap: initial; }
+  .atlas-works ul { padding: 0; margin: .45rem 0 0; list-style: none; }
+  .atlas-works li + li { border-top: 1px solid var(--color-rule); margin-top: .55rem; padding-top: .55rem; }
+  .atlas-works li a { font: 600 var(--text-sm)/1.45 var(--font-display); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: .18em; }
+  .atlas-works time { display: block; color: var(--color-muted); font-size: .78rem; margin-top: .25rem; }
+  .atlas[data-open] .atlas-panel, .atlas:not([data-enhanced]):has(.atlas-works:target) .atlas-panel {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    transform: none;
+    visibility: visible;
+  }
+  .atlas-works[data-active], .atlas:not([data-enhanced]) .atlas-works:target { visibility: visible; }
+  @media (min-width: 72rem) {
+    .atlas-layout { grid-template-columns: minmax(0, 3.15fr) minmax(0, 1fr); gap: 1rem; }
+    .atlas-regions { display: none; }
+    .atlas-panel-inner { border-top: 0; border-inline-start: 1px solid var(--color-rule); padding-inline-start: .7rem; }
+  }
+  @media (hover: hover) {
+    svg a:hover .badge { stroke: var(--color-ink); stroke-width: 3; }
+    svg a:hover .region-outline { stroke: var(--color-accent); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .region-outline, .badge { transition: fill 110ms ease-out, stroke 110ms ease-out, stroke-width 110ms ease-out; }
+    .atlas[data-enhanced] .atlas-panel {
+      transform: translateY(14px);
+      transition: grid-template-rows 250ms cubic-bezier(.22,.75,.25,1), opacity 220ms ease-out, transform 250ms cubic-bezier(.22,.75,.25,1), visibility 0s linear 250ms;
+    }
+    .atlas[data-enhanced][data-open] .atlas-panel { transform: none; transition-delay: 0s, 24ms, 24ms, 0s; }
+  }
+  @media (min-width: 72rem) and (prefers-reduced-motion: no-preference) {
+    .atlas[data-enhanced]:not([data-open]) .atlas-panel { transform: translateX(-20px); }
+  }
+</style>

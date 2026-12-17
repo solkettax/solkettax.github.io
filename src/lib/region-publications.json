@@ -1,0 +1,20 @@
+[
+  {
+    "id": "petersburg",
+    "code": "RU-SPE",
+    "name": "Санкт-Петербург",
+    "ids": ["40df24a88ce4c6a27e9ea973af5a67fc"]
+  },
+  {
+    "id": "kostroma",
+    "code": "RU-KOS",
+    "name": "Костромская область",
+    "ids": ["f434bcd07ed70555f7adea591fea9af2"]
+  },
+  {
+    "id": "krasnoyarsk",
+    "code": "RU-KYA",
+    "name": "Красноярский край",
+    "ids": ["22902e57e4db8f194c954b45ef121ddc"]
+  }
+]

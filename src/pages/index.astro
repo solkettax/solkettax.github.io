@@ -1,14 +1,12 @@
 ---
 import Layout from '../components/Layout.astro';
 import Icon from '../components/Icon.astro';
-import Meta from '../components/Meta.astro';
-import { imageProps, items } from '../lib/data';
-import { pathFor, excerpt, issueLabel } from '../lib/display';
+import RegionAtlas from '../components/RegionAtlas.astro';
+import { items } from '../lib/data';
+import { pathFor } from '../lib/display';
 
 const lead = items.find(work => work.featured && work.genre === 'Репортаж')
   ?? items.find(work => work.genre === 'Репортаж') ?? items[0];
-const photo = lead?.images?.[0];
-const src = photo?.src ?? lead?.newspaperCrop;
 const picks = [
   { publisher: 'Вечерняя Москва', slug: 'strana-voskhodyashchego-solntsa-mozhet-zatmit-vashington' },
   { publisher: 'Российская газета', slug: 'v-krasnoyarske-spasli-golodnogo-malysha-kotoryy-nakhodilsya-odin-v-gryaznoy-kvartire' },
@@ -18,60 +16,31 @@ const picks = [
 });
 ---
 <Layout title="Сергей Савенко — публикации"
-  description="Авторские материалы Сергея Савенко и газетные полосы, которые журналист подготовил для «Красного воина»." image={src}>
+  description="Карта публикаций и архив авторских материалов Сергея Савенко.">
   <header class="front-masthead">
     <h1>Сергей Савенко</h1>
-    <div class="front-index">
-      <p>Журналистское портфолио</p>
-      <nav aria-label="Публикации">
-        <a href="/archive/">Все публикации <Icon name="arrow" /></a>
-      </nav>
-    </div>
+    <a href="/archive/">Все публикации <Icon name="arrow" /></a>
   </header>
-  {lead ? <div class="front-columns">
-    <section class="front-lead" aria-labelledby="lead-title">
-      <Meta work={lead} hero />
-      <h2 id="lead-title"><a href={pathFor(lead)}>{lead.title}</a></h2>
-      {src && <figure>
-        <img {...imageProps(src)} src={src} alt={photo?.alt ?? ''} fetchpriority="high"
-          sizes="(max-width: 720px) 90vw, 60vw" />
-        <figcaption>{photo?.caption || issueLabel(lead)}</figcaption>
-      </figure>}
-      {excerpt(lead) && <p class="front-excerpt">{excerpt(lead)}</p>}
-      <a class="front-read" href={pathFor(lead)}>{lead.genre === 'Репортаж' ? 'Читать репортаж' : 'Читать материал'} <Icon name="arrow" /></a>
-    </section>
-    {picks.length > 0 && <aside class="front-picks" aria-labelledby="picks-title">
+  <RegionAtlas />
+  {picks.length > 0 && <aside class="front-picks" aria-labelledby="picks-title">
       <h2 id="picks-title">Другие материалы</h2>
       {picks.map(work => <article>
         <p class="front-pick-meta">{work.publisher} · {work.genre}</p>
         <h3><a href={pathFor(work)}>{work.title}</a></h3>
       </article>)}
-    </aside>}
-  </div> : <p class="front-excerpt">Здесь появятся мои статьи и подготовленные мной полосы газеты.</p>}
+  </aside>}
 </Layout>
 <style>
-  .front-masthead { padding-block-start: clamp(1.75rem, 3.5vw, 3.5rem); }
-  .front-masthead h1 { font-size: clamp(2.6rem, 9.1vw, 8rem); text-wrap: initial; line-height: 1.03; }
-  .front-index { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .25rem 1rem; margin-top: 1rem; padding-block: .4rem; border-block: 1px solid var(--color-ink); }
-  .front-index p { font-family: var(--font-display); font-style: italic; color: var(--color-muted); }
-  .front-index nav { display: flex; flex-wrap: wrap; gap: 0 clamp(1rem, 3vw, 2rem); }
-  .front-index a, .front-read { display: inline-flex; gap: .5rem; align-items: center; min-height: 44px; font-size: var(--text-sm); font-weight: 800; }
-  .front-index a svg, .front-read svg { width: 1rem; }
-  .front-columns { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 3fr); gap: var(--gap); padding-top: clamp(1.25rem, 3vw, 2.5rem); }
-  .front-lead h2 { font-size: clamp(2rem, 4vw, 4rem); margin: .45rem 0 1.15rem; text-wrap: initial; }
-  .front-lead img { display: block; width: 100%; aspect-ratio: 2 / 1; object-fit: cover; object-position: center 40%; }
-  .front-lead figcaption { margin-top: .5rem; color: var(--color-muted); font-size: var(--text-sm); }
-  .front-excerpt { margin-top: 1rem; font: 400 var(--text-lead)/1.55 var(--font-display); }
-  .front-read { text-decoration: underline; text-underline-offset: .3em; }
-  .front-picks { padding-inline-start: var(--gap); border-inline-start: 1px solid var(--color-rule); }
-  .front-picks h2 { font: 800 var(--text-sm)/1.3 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
-  .front-picks article { border-top: 1px solid var(--color-rule); margin-top: 1rem; padding-top: 1rem; }
-  .front-picks h3 { margin-top: .6rem; text-wrap: initial; }
+  .front-masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .15rem 1rem; margin-block: clamp(1rem, 2vw, 1.8rem); }
+  .front-masthead h1 { font-size: clamp(2rem, 4vw, 3.5rem); text-wrap: initial; }
+  .front-masthead a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: var(--text-sm); font-weight: 800; text-decoration: underline; text-underline-offset: .22em; }
+  .front-masthead a svg { width: 1rem; }
+  .front-picks { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .75rem var(--gap); border-top: 1px solid var(--color-rule); padding-top: 1rem; margin-top: var(--gap); }
+  .front-picks h2 { grid-column: 1 / -1; font: 800 var(--text-sm)/1.3 var(--font-body); letter-spacing: .06em; text-transform: uppercase; }
+  .front-picks h3 { margin-top: .4rem; text-wrap: initial; font-size: var(--text-title); }
   .front-picks h3 a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .17em; }
   .front-pick-meta { color: var(--color-muted); font-size: var(--text-sm); }
   @media (max-width: 45rem) {
-    .front-columns { grid-template-columns: minmax(0, 1fr); }
-    .front-picks { padding: 1.2rem 0 0; border-inline-start: 0; border-top: 1px solid var(--color-ink); }
-    .front-lead img { aspect-ratio: 1.6; }
+    .front-picks { grid-template-columns: minmax(0,1fr); }
   }
 </style>
