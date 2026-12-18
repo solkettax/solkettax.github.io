@@ -78,6 +78,7 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     const lists = [...atlas.querySelectorAll<HTMLElement>('[data-works]')];
     const controls = [...atlas.querySelectorAll<SVGAElement>('[data-region]')];
     let lastControl: SVGAElement | undefined;
+    const viewport = atlas.querySelector<HTMLElement>('.atlas-figure')!;
     const map = atlas.querySelector('svg')!;
     const zoomControls = atlas.querySelector<HTMLElement>('.atlas-zoom')!;
     const zoomButtons = [...zoomControls.querySelectorAll('button')];
@@ -87,7 +88,8 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     let x = left;
     let y = top;
     let dragged = false;
-    let drag: { id: number; startX: number; startY: number; x: number; y: number } | undefined;
+    let drag: { id: number; startX: number; startY: number; x: number; y: number; units: number } | undefined;
+    let frame = 0;
     const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
     function renderView() {
       const scale = scales[level];
@@ -97,7 +99,7 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
       y = clamp(y, top, top + height - h);
       map.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
       map.style.setProperty('--pin-scale', String(1 / scale));
-      map.toggleAttribute('data-zoomed', level > 0);
+      viewport.toggleAttribute('data-zoomed', level > 0);
       zoomButtons[0].disabled = level === scales.length - 1;
       zoomButtons[1].disabled = zoomButtons[2].disabled = level === 0;
     }
@@ -111,31 +113,45 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     });
     zoomControls.hidden = false;
     renderView();
-    map.addEventListener('pointerdown', event => {
+    viewport.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
       dragged = false;
-      drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x, y };
+      const units = level ? map.viewBox.baseVal.width / viewport.clientWidth : 0;
+      drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x, y, units };
     });
-    map.addEventListener('pointermove', event => {
+    viewport.addEventListener('pointermove', event => {
       if (!drag || drag.id !== event.pointerId) return;
       const dx = event.clientX - drag.startX;
       const dy = event.clientY - drag.startY;
-      if (!dragged && Math.hypot(dx, dy) < 6) return;
-      if (!dragged && level > 0) map.setPointerCapture(event.pointerId);
+      const threshold = event.pointerType === 'touch' && level ? 3 : 6;
+      if (!dragged && Math.hypot(dx, dy) < threshold) return;
+      if (!dragged && level) viewport.setPointerCapture(event.pointerId);
       dragged = true;
       if (!level) return;
-      const units = map.viewBox.baseVal.width / map.getBoundingClientRect().width;
-      x = drag.x - dx * units;
-      y = drag.y - dy * units;
-      renderView();
-    });
-    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) {
-      map.addEventListener(type, event => {
-        if (event instanceof PointerEvent && event.pointerId === drag?.id) drag = undefined;
+      x = drag.x - dx * drag.units;
+      y = drag.y - dy * drag.units;
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        renderView();
       });
+    });
+    function finishDrag(event: PointerEvent) {
+      if (event.pointerId !== drag?.id) return;
+      drag = undefined;
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        renderView();
+      }
     }
-    map.addEventListener('dragstart', event => event.preventDefault());
-    map.addEventListener('click', event => {
+    window.addEventListener('pointerup', finishDrag);
+    window.addEventListener('pointercancel', finishDrag);
+    viewport.addEventListener('lostpointercapture', event => {
+      // Touch transfers its implicit capture from the SVG child to the viewport.
+      if (event.target === viewport) finishDrag(event);
+    });
+    viewport.addEventListener('dragstart', event => event.preventDefault());
+    viewport.addEventListener('click', event => {
       if (dragged && event.detail > 0) {
         event.preventDefault();
         event.stopPropagation();
@@ -207,7 +223,7 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
   .atlas-zoom button { min-width: 44px; padding-inline: .55rem; border: 1px solid var(--color-rule); font: 700 var(--text-sm)/1 var(--font-body); }
   .atlas-zoom button:disabled { opacity: .45; cursor: default; }
   .atlas-pin { transform: scale(var(--pin-scale, 1)); }
-  svg[data-zoomed] { touch-action: pinch-zoom; cursor: grab; user-select: none; }
+  .atlas-figure[data-zoomed] { touch-action: pinch-zoom; cursor: grab; user-select: none; }
   svg { display: block; width: 100%; height: auto; }
   .silhouette, .ukraine { fill: var(--atlas-ink); }
   .boundaries { fill: none; stroke: color-mix(in srgb, var(--atlas-ink) 72%, var(--color-ink)); stroke-width: .7; vector-effect: non-scaling-stroke; pointer-events: none; }
