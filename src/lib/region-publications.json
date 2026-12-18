@@ -3,18 +3,115 @@
     "id": "petersburg",
     "code": "RU-SPE",
     "name": "Санкт-Петербург",
-    "ids": ["40df24a88ce4c6a27e9ea973af5a67fc"]
+    "ids": [
+      "40df24a88ce4c6a27e9ea973af5a67fc"
+    ]
   },
   {
     "id": "kostroma",
     "code": "RU-KOS",
     "name": "Костромская область",
-    "ids": ["f434bcd07ed70555f7adea591fea9af2"]
+    "ids": [
+      "f434bcd07ed70555f7adea591fea9af2"
+    ]
   },
   {
     "id": "krasnoyarsk",
     "code": "RU-KYA",
     "name": "Красноярский край",
-    "ids": ["22902e57e4db8f194c954b45ef121ddc"]
+    "ids": [
+      "22902e57e4db8f194c954b45ef121ddc"
+    ]
+  },
+  {
+    "id": "voronezh",
+    "code": "RU-VOR",
+    "name": "Воронежская область",
+    "ids": [
+      "b66cf8c4ca9c7e8a3995d0d187545771",
+      "4e1feaf4f69e864e2734a23dccf47932"
+    ]
+  },
+  {
+    "id": "belgorod",
+    "code": "RU-BEL",
+    "name": "Белгородская область",
+    "ids": [
+      "5612c7721ddb8c8ed662b56716529b26",
+      "c95ba8b108e9cf1cedab34cc6877f4a4"
+    ]
+  },
+  {
+    "id": "moscow",
+    "code": "RU-MOW",
+    "name": "Москва",
+    "ids": [
+      "7e9aeca303e3fb4a5aefca4a11a97412"
+    ]
+  },
+  {
+    "id": "vladimir",
+    "code": "RU-VLA",
+    "name": "Владимирская область",
+    "ids": [
+      "992d85db5d969ea1d473c54deb9ceea2"
+    ]
+  },
+  {
+    "id": "tver",
+    "code": "RU-TVE",
+    "name": "Тверская область",
+    "ids": [
+      "770016966ff0326cc7b251ecac1a3f4f",
+      "cce5f2dcca9c92e908bae472fa7d1c22"
+    ]
+  },
+  {
+    "id": "oryol",
+    "code": "RU-ORL",
+    "name": "Орловская область",
+    "ids": [
+      "f4c5c4ca8d345ece25cc2ac6de85ed9e"
+    ]
+  },
+  {
+    "id": "kaluga",
+    "code": "RU-KLU",
+    "name": "Калужская область",
+    "ids": [
+      "38052cf8410fcd04f434f163a131d84b"
+    ]
+  },
+  {
+    "id": "kursk",
+    "code": "RU-KRS",
+    "name": "Курская область",
+    "ids": [
+      "fe0be0992ed7dda0be175b1e1c2f0ba0"
+    ]
+  },
+  {
+    "id": "smolensk",
+    "code": "RU-SMO",
+    "name": "Смоленская область",
+    "ids": [
+      "cbe7de0611f02610c9b4287a4612b2f5"
+    ]
+  },
+  {
+    "id": "nizhny-novgorod",
+    "code": "RU-NIZ",
+    "name": "Нижегородская область",
+    "ids": [
+      "1f411efd519fb5559bc35e39605780b1"
+    ]
+  },
+  {
+    "id": "moscow-oblast",
+    "code": "RU-MOS",
+    "name": "Московская область",
+    "ids": [
+      "f2ac2f992325ff67d33339216be056f0"
+    ]
   }
 ]
