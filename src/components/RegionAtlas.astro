@@ -18,6 +18,11 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
   <header class="atlas-heading">
     <h2 id="region-atlas-title">География публикаций</h2>
     <p>{total} из {items.length} на карте</p>
+    <div class="atlas-zoom" aria-label="Масштаб карты" role="group" hidden>
+      <button type="button" data-zoom="1" aria-label="Приблизить">+</button>
+      <button type="button" data-zoom="-1" aria-label="Отдалить">−</button>
+      <button type="button" data-zoom="0">Вся карта</button>
+    </div>
   </header>
   <div class="atlas-ground">
   <div class="atlas-layout">
@@ -26,21 +31,22 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
         <g aria-hidden="true">
           <path d={outlines.silhouette} class="silhouette" fill-rule="evenodd" />
           <path d={outlines.ukraine} class="ukraine" fill-rule="evenodd" />
+          <clipPath id="atlas-land"><path d={outlines.silhouette} clip-rule="evenodd" /></clipPath>
+          <path d={outlines.boundaries} class="boundaries" clip-path="url(#atlas-land)" />
         </g>
         {markers.map(region => <a href={`#atlas-${region.id}`} data-region={region.id} aria-controls="atlas-panel"
           aria-label={`${region.name}, публикаций: ${region.works.length}`}>
           <path d={region.path} class="region-outline" fill-rule="evenodd" />
-          <circle class="badge-hit" cx={region.x} cy={region.y} r="46" />
-          <circle class="badge" cx={region.x} cy={region.y} r="30" />
-          <text x={region.x} y={region.y} text-anchor="middle" dominant-baseline="central" class="badge-count">{region.works.length}</text>
+          <g transform={`translate(${region.x} ${region.y})`}>
+            <g class="atlas-pin" data-x={region.x} data-y={region.y}>
+              <circle class="badge-hit" r="46" />
+              <circle class="badge" r="18" />
+              <text text-anchor="middle" dominant-baseline="central" class="badge-count">{region.works.length}</text>
+            </g>
+          </g>
         </a>)}
       </svg>
 
-      <nav aria-label="Выбрать регион" class="atlas-regions">
-        {regions.map(region => <a href={`#atlas-${region.id}`} data-region={region.id} aria-controls="atlas-panel">
-          {region.name} <span>{region.works.length}</span>
-        </a>)}
-      </nav>
     </figure>
     <div class="atlas-panel" id="atlas-panel">
       <div class="atlas-panel-clip">
@@ -70,8 +76,83 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     const panel = atlas.querySelector<HTMLElement>('.atlas-panel')!;
     const close = atlas.querySelector<HTMLAnchorElement>('[data-atlas-close]')!;
     const lists = [...atlas.querySelectorAll<HTMLElement>('[data-works]')];
-    const controls = [...atlas.querySelectorAll<HTMLAnchorElement | SVGAElement>('[data-region]')];
-    let lastControl: HTMLAnchorElement | SVGAElement | undefined;
+    const controls = [...atlas.querySelectorAll<SVGAElement>('[data-region]')];
+    let lastControl: SVGAElement | undefined;
+    const map = atlas.querySelector('svg')!;
+    const zoomControls = atlas.querySelector<HTMLElement>('.atlas-zoom')!;
+    const zoomButtons = [...zoomControls.querySelectorAll('button')];
+    const { x: left, y: top, width, height } = map.viewBox.baseVal;
+    const scales = [1, 1.5, 2.25, 3.375, 5];
+    let level = 0;
+    let x = left;
+    let y = top;
+    let dragged = false;
+    let drag: { id: number; startX: number; startY: number; x: number; y: number } | undefined;
+    const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+    function renderView() {
+      const scale = scales[level];
+      const w = width / scale;
+      const h = height / scale;
+      x = clamp(x, left, left + width - w);
+      y = clamp(y, top, top + height - h);
+      map.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+      map.style.setProperty('--pin-scale', String(1 / scale));
+      map.toggleAttribute('data-zoomed', level > 0);
+      zoomButtons[0].disabled = level === scales.length - 1;
+      zoomButtons[1].disabled = zoomButtons[2].disabled = level === 0;
+    }
+    for (const button of zoomButtons) button.addEventListener('click', () => {
+      const step = Number(button.dataset.zoom);
+      const previousScale = scales[level];
+      level = step ? clamp(level + step, 0, scales.length - 1) : 0;
+      x += width * (1 / previousScale - 1 / scales[level]) / 2;
+      y += height * (1 / previousScale - 1 / scales[level]) / 2;
+      renderView();
+    });
+    zoomControls.hidden = false;
+    renderView();
+    map.addEventListener('pointerdown', event => {
+      if (!event.isPrimary || event.button !== 0) return;
+      dragged = false;
+      drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x, y };
+    });
+    map.addEventListener('pointermove', event => {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.startX;
+      const dy = event.clientY - drag.startY;
+      if (!dragged && Math.hypot(dx, dy) < 6) return;
+      if (!dragged && level > 0) map.setPointerCapture(event.pointerId);
+      dragged = true;
+      if (!level) return;
+      const units = map.viewBox.baseVal.width / map.getBoundingClientRect().width;
+      x = drag.x - dx * units;
+      y = drag.y - dy * units;
+      renderView();
+    });
+    for (const type of ['pointerup', 'pointercancel', 'lostpointercapture', 'pointerleave']) {
+      map.addEventListener(type, event => {
+        if (event instanceof PointerEvent && event.pointerId === drag?.id) drag = undefined;
+      });
+    }
+    map.addEventListener('dragstart', event => event.preventDefault());
+    map.addEventListener('click', event => {
+      if (dragged && event.detail > 0) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+    for (const control of controls) control.addEventListener('focus', () => {
+      if (!level || !control.matches(':focus-visible')) return;
+      const pin = control.querySelector<SVGGElement>('.atlas-pin')!;
+      const px = Number(pin.dataset.x);
+      const py = Number(pin.dataset.y);
+      const w = width / scales[level];
+      const h = height / scales[level];
+      const padding = 56 / scales[level];
+      x = clamp(x, px - w + padding, px - padding);
+      y = clamp(y, py - h + padding, py - padding);
+      renderView();
+    });
     const select = (id: string) => {
       const open = lists.some(list => list.dataset.works === id);
       for (const control of controls) control.setAttribute('aria-expanded', String(open && control.dataset.region === id));
@@ -120,10 +201,16 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     background-image: repeating-linear-gradient(0deg, transparent 0 31px, color-mix(in srgb, var(--color-rule) 18%, transparent) 31px 32px);
   }
   :global([data-theme=dark]) .atlas-ground { --atlas-ink: #385747; }
-  .atlas-layout { display: grid; gap: .55rem; align-items: start; }
+  .atlas-layout { position: relative; }
   .atlas-figure { min-width: 0; }
+  .atlas-zoom { display: flex; gap: .35rem; }
+  .atlas-zoom button { min-width: 44px; padding-inline: .55rem; border: 1px solid var(--color-rule); font: 700 var(--text-sm)/1 var(--font-body); }
+  .atlas-zoom button:disabled { opacity: .45; cursor: default; }
+  .atlas-pin { transform: scale(var(--pin-scale, 1)); }
+  svg[data-zoomed] { touch-action: pinch-zoom; cursor: grab; user-select: none; }
   svg { display: block; width: 100%; height: auto; }
   .silhouette, .ukraine { fill: var(--atlas-ink); }
+  .boundaries { fill: none; stroke: color-mix(in srgb, var(--atlas-ink) 72%, var(--color-ink)); stroke-width: .7; vector-effect: non-scaling-stroke; pointer-events: none; }
   .region-outline { fill: transparent; stroke: transparent; stroke-width: 1.5; vector-effect: non-scaling-stroke; }
   svg a:is(:focus-visible,[aria-expanded=true]) .region-outline {
     fill: color-mix(in srgb, var(--color-accent) 25%, transparent);
@@ -131,15 +218,17 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
   }
   .badge-hit { fill: transparent; }
   .badge { fill: var(--color-marker); stroke: var(--color-thorn); stroke-width: 1.25; vector-effect: non-scaling-stroke; }
-  .badge-count { fill: #14231d; font: 800 38px var(--font-body); pointer-events: none; }
+  .badge-count { fill: #14231d; font: 800 25px var(--font-body); pointer-events: none; }
   svg a:is(:focus-visible,[aria-expanded=true]) .badge { stroke: var(--color-ink); stroke-width: 3; }
-  .atlas-regions { display: flex; flex-wrap: wrap; gap: 0 .65rem; margin-top: .25rem; }
-  .atlas-regions a, .atlas-close { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; color: var(--color-accent); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: .2em; }
-  .atlas-regions a[aria-expanded=true] { font-weight: 800; }
-  .atlas-regions span { font-variant-numeric: tabular-nums; }
+  .atlas-close { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-accent); font-size: var(--text-sm); text-decoration: underline; text-underline-offset: .2em; }
+  @media (max-width: 45rem) {
+    .badge { r: 25px; }
+    .badge-count { font-size: 33px; }
+    .badge-hit { r: 56px; }
+  }
   .atlas-panel { display: grid; grid-template-rows: 0fr; min-width: 0; opacity: 0; visibility: hidden; }
   .atlas-panel-clip { min-height: 0; overflow: hidden; }
-  .atlas-panel-inner { border-top: 1px solid var(--color-rule); padding: .2rem .2rem .25rem; }
+  .atlas-panel-inner { background: var(--color-paper); border: 1px solid var(--color-rule); padding: .25rem .8rem .8rem; }
   .atlas-close { min-height: 36px; padding-inline: .2rem; }
   .atlas-lists { display: grid; }
   .atlas-works { grid-area: 1 / 1; margin: 0; min-width: 0; visibility: hidden; padding: .2rem; }
@@ -156,9 +245,7 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
   }
   .atlas-works[data-active], .atlas:not([data-enhanced]) .atlas-works:target { visibility: visible; }
   @media (min-width: 72rem) {
-    .atlas-layout { grid-template-columns: minmax(0, 3.15fr) minmax(0, 1fr); gap: 1rem; }
-    .atlas-regions { display: none; }
-    .atlas-panel-inner { border-top: 0; border-inline-start: 1px solid var(--color-rule); padding-inline-start: .7rem; }
+    .atlas-panel { position: absolute; inset: 1rem 1rem auto auto; z-index: 1; width: min(22rem, 30%); }
   }
   @media (hover: hover) {
     svg a:hover .badge { stroke: var(--color-ink); stroke-width: 3; }
@@ -173,6 +260,6 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     .atlas[data-enhanced][data-open] .atlas-panel { transform: none; transition-delay: 0s, 24ms, 24ms, 0s; }
   }
   @media (min-width: 72rem) and (prefers-reduced-motion: no-preference) {
-    .atlas[data-enhanced]:not([data-open]) .atlas-panel { transform: translateX(-20px); }
+    .atlas[data-enhanced]:not([data-open]) .atlas-panel { transform: translateX(16px); }
   }
 </style>
