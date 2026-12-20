@@ -667,3 +667,44 @@ body:has(#viewer[open]) { overflow-y: hidden }
   .hero-actions .cta { padding-inline: .85rem; gap: .6rem }
   .all-works { font-size: var(--text-sm) }
 }
+
+@font-face { font-family:"IBM Plex Mono"; src:url("/fonts/ibm-plex-mono-cyrillic-400-normal.woff2") format("woff2"); font-style:normal; font-weight:400; font-display:swap; unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family:"IBM Plex Mono"; src:url("/fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); font-style:normal; font-weight:400; font-display:swap; unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF; }
+@font-face { font-family:"PT Serif"; src:url("/fonts/pt-serif-cyrillic-400-normal.woff2") format("woff2"); font-style:normal; font-weight:400; font-display:swap; unicode-range:U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
+@font-face { font-family:"PT Serif"; src:url("/fonts/pt-serif-latin-400-normal.woff2") format("woff2"); font-style:normal; font-weight:400; font-display:swap; unicode-range:U+0000-024F,U+2000-206F,U+2190-21FF; }
+:root {
+  --color-paper:#f3f1eb; --color-ink:#171815; --color-muted:#5e625b;
+  --color-accent:#25483a; --color-rule:#d5d4cc; --color-print:#fafaf8; --color-mount:#e5e6dc;
+  --font-meta:"IBM Plex Mono",monospace; --font-reading:"PT Serif",Georgia,serif;
+}
+:root[data-theme="dark"] {
+  --color-paper:#171c18; --color-ink:#f3f1eb; --color-muted:#b9c0b7;
+  --color-rule:#546258; --color-mount:#243329;
+}
+.editorial-meta { font:400 .79rem/1.55 var(--font-meta); color:var(--color-muted); }
+.site-header { position:sticky; top:0; z-index:4; background:var(--color-paper); min-height:60px; }
+.site-header[data-scrolled-away]:not(:focus-within) { transform:translateY(-100%); }
+.site-header nav { gap:clamp(.5rem,2vw,1.75rem); }
+:is(.cover-links,.editorial-section,.editorial-about) a:hover { text-decoration:underline; text-underline-offset:.17em; }
+.cover-links a,.editorial-section-head a,.editorial-about-details a { text-decoration:underline; text-underline-offset:.23em; }
+.article-head { border-bottom:1px solid var(--color-rule); padding-bottom:1rem; margin-bottom:var(--gap); }
+.article-head .meta,.article-head .signature { font:400 .8rem/1.6 var(--font-meta); }
+.article-body { max-width:68ch; font-family:var(--font-reading); font-size:clamp(1.125rem,1.55vw,1.3125rem); }
+.article-body p:not(.credits) { font-family:inherit; font-size:inherit; line-height:1.67; }
+.archive-head,.statistics-head { border-bottom:1px solid var(--color-ink); padding-bottom:1rem; }
+.archive-head h1,.statistics-head h1 { font-size:clamp(2.4rem,6vw,5.7rem); letter-spacing:-.06em; }
+@media (prefers-reduced-motion:no-preference) {
+  .site-header { transition:transform 210ms ease; }
+  @view-transition { navigation:auto; }
+  ::view-transition-old(root),::view-transition-new(root) { animation-duration:180ms; }
+}
+@supports (animation-timeline:scroll()) {
+  .reading-progress { position:fixed; top:0; left:0; width:100%; height:2px; z-index:5; background:var(--color-accent); transform-origin:left; animation:reading-track linear both; animation-timeline:scroll(root); }
+  @keyframes reading-track { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+}
+@media (max-width:45rem) {
+  .site-header nav { gap:.35rem; }
+  .site-header nav a { font-size:clamp(.72rem,3vw,.875rem); }
+}
+.results .thumb:not(.type-art) img { transform:none; box-shadow:none; }
+.results .thumb:not(.photo,.type-art) { background:var(--color-mount); }

@@ -1,6 +1,7 @@
 ---
 import Layout from '../components/Layout.astro';
 import CountTable from '../components/CountTable.astro';
+import { printPages, regionCount } from '../lib/editorial';
 import { items, type Work } from '../lib/data';
 
 function breakdown(field: 'genre' | 'publisher') {
@@ -45,7 +46,11 @@ const monthMax = Math.max(1, ...years.flatMap(({ rows }) => rows.map(([, count])
   <dl class="totals">
     <div><dt>Опубликованные работы</dt><dd>{items.length}</dd></div>
     <div><dt>Жанры</dt><dd>{genres.length}</dd></div>
+    <div><dt>Издания</dt><dd>{publishers.length}</dd></div>
+    <div><dt>Регионы</dt><dd>{regionCount}</dd></div>
+    {printPages > 0 && <div><dt>Печатные полосы</dt><dd>{printPages}</dd></div>}
   </dl>
+  {printPages > 0 && <p class="editorial-meta">Полосы считаются по изданию, дате, номеру выпуска и номеру страницы. Совпадения учитываются один раз.</p>}
   {items.length ? <div class="statistics-columns">
     <div class="breakdowns">
       <section aria-labelledby="genres-heading">

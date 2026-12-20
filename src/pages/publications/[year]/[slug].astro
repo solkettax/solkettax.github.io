@@ -14,9 +14,10 @@ export function getStaticPaths() {
 }
 
 interface Props { work: Work; index: number }
-const {work, index} = Astro.props;
+const {work} = Astro.props;
 const {title, subtitle, category, genre, author, publisher, publicationDate, images, newspaperCrop} = work;
-const related = [...items.slice(index+1), ...items.slice(0,index)].slice(0,3);
+const related = items.filter(item => item.id !== work.id &&
+  (item.publisher === work.publisher || item.genre === work.genre)).slice(0,3);
 const date = dateLabel(publicationDate);
 const signature = [author, ...(work.coauthors ?? []).filter(name =>
   !author.toLocaleLowerCase('ru').includes(name.toLocaleLowerCase('ru')))].join(', ');
@@ -25,6 +26,7 @@ const blurb = [title, publisher, date, issueLabel(work), excerpt(work)].filter(B
 ---
 <Layout title={`${title} — ${date} | Сергей Савенко`} description={blurb}
   work={work} image={images?.[0]?.src ?? newspaperCrop}>
+  {work.content && <div class="reading-progress" aria-hidden="true"></div>}
   <article class:list={['article', {'article-newspaper': newspaperCrop}]}>
     <a class="back" data-return href="/archive/"><Icon name="back" /> К архиву</a>
     <header class="article-head">
@@ -37,11 +39,12 @@ const blurb = [title, publisher, date, issueLabel(work), excerpt(work)].filter(B
       </div>
       <h1>{title}</h1>
       {subtitle && <p class="subtitle">{subtitle}</p>}
+      {!subtitle && newspaperCrop && work.description && <p class="subtitle">{work.description}</p>}
       <p class="signature">{roles[work.authorRole]}: {signature}</p>
     </header>
     {(work.content && newspaperCrop) && <nav class="reading-modes" data-reading-modes aria-label="Формат чтения">
       <a id="tab-text" href="#read-text">Текст</a>
-      <a id="tab-crop" href="#read-crop">Газетная вырезка</a>
+      <a id="tab-crop" href="#read-crop">Оригинал</a>
     </nav>}
     {(work.content || !newspaperCrop) && <section id="read-text" class="article-body">
       {(work.content || work.description)?.split(/\n\s*\n/).map(text => text.trim() && <p>{text.trim()}</p>)}

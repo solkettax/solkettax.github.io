@@ -14,7 +14,7 @@ const walk = function* (node) {
 };
 const attribute = (node, name) => node.attrs?.find(attr => attr.name === name)?.value;
 
-test('the built homepage picks up new and backdated publications from the catalog', () => {
+test('the homepage shows the latest catalog work and the archive preserves backdated work', () => {
   const sandbox = mkdtempSync(join(tmpdir(), 'press-home-test-'));
   try {
     for (const entry of ['astro.config.mjs', 'package.json', 'tsconfig.json', 'content', 'public', 'scripts', 'src']) {
@@ -45,21 +45,19 @@ test('the built homepage picks up new and backdated publications from the catalo
 
     const dist = join(sandbox, 'dist');
     const document = parse(readFileSync(join(dist, 'index.html'), 'utf8'));
-    const index = [...walk(document)].find(node => attribute(node, 'class')?.split(' ').includes('index-list'));
+    const index = [...walk(document)].find(node => attribute(node, 'class') === 'latest-list');
     assert.ok(index);
     const hrefFor = work => `/publications/${work.publicationDate.slice(0, 4)}/${work.slug}/`;
-    const linksIn = node => [...walk(node)]
-      .filter(child => child.tagName === 'a')
-      .map(child => attribute(child, 'href'));
-    const expected = [...works, recent, backdated].sort((a, b) =>
-      b.publicationDate.localeCompare(a.publicationDate) || a.slug.localeCompare(b.slug));
-    assert.deepEqual(linksIn(index), expected.map(hrefFor));
-    assert.equal(linksIn(index)[0], hrefFor(recent));
+    const latestLinks = [...walk(index)].filter(node => attribute(node, 'class') === 'latest-title')
+      .map(node => attribute(node, 'href'));
+    const expected = [...works, recent, backdated].filter(work => work.slug !== 'pervyy-shag-k-sluzhbe').sort((a, b) =>
+      b.publicationDate.localeCompare(a.publicationDate) || a.slug.localeCompare(b.slug)).slice(0, 7);
+    assert.deepEqual(latestLinks, expected.map(hrefFor));
+    assert.equal(latestLinks[0], hrefFor(recent));
+    const archive = parse(readFileSync(join(dist, 'archive', 'index.html'), 'utf8'));
+    const archiveLinks = new Set([...walk(archive)].filter(node => node.tagName === 'a').map(node => attribute(node, 'href')));
     for (const work of [recent, backdated]) {
-      const year = work.publicationDate.slice(0, 4);
-      const section = [...walk(index)].find(node => attribute(node, 'aria-labelledby') === `index-${year}`);
-      assert.ok(section);
-      assert.ok(linksIn(section).includes(hrefFor(work)));
+      assert.ok(archiveLinks.has(hrefFor(work)));
       const article = parse(readFileSync(join(dist, hrefFor(work), 'index.html'), 'utf8'));
       const heading = [...walk(article)].find(node => node.tagName === 'h1');
       assert.ok(heading);

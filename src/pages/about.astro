@@ -1,21 +1,34 @@
 ---
 import Layout from '../components/Layout.astro';
-import Icon from '../components/Icon.astro';
 import Stats from '../components/Stats.astro';
 import { items } from '../lib/data';
-const publishers = new Set(['«Красный воин»', ...items.map(i => i.publisher === 'Красный воин' ? '«Красный воин»' : i.publisher)]);
-const genres = [...new Set(items.map(i => i.genre))];
+import { publishers, publisherPath } from '../lib/editorial';
+const genres = [...new Set(items.map(work => work.genre))];
 ---
-<Layout title="Об авторе — Сергей Савенко"
-  description="Сергей Савенко. Издания и жанры авторских публикаций.">
-  <article class="about">
-    <div class="identity masthead"><h1>Сергей Савенко</h1></div>
-    <div class="about-copy">
-      <h2>{publishers.size > 1 ? 'Издания' : 'Издание'}</h2>
-      <p>{[...publishers].join(', ')}</p>
-      {genres.length > 0 && <><h2>Жанры</h2><p>{genres.join(', ')}</p></>}
-      <a class="cta" href="/archive/">Архив публикаций <Icon name="arrow" /></a>
+<Layout title="Об авторе — Сергей Савенко" description="Сергей Савенко. Издания и жанры авторских публикаций.">
+  <article class="editorial-about" id="person">
+    <header><p class="editorial-meta">Об авторе</p><h1>Сергей Савенко</h1><p>Военный журналист</p></header>
+    <div class="editorial-about-details">
+      <section>
+        <h2>Публикации</h2>
+        <p>Репортажи, интервью и статьи. В архиве собраны цифровые материалы и газетные вырезки.</p>
+        {genres.length > 0 && <p>{genres.join(', ')}.</p>}
+        <a href="/archive/">Архив публикаций ↗</a>
+      </section>
+      <section>
+        <h2>Издания</h2>
+        <ul>{publishers.map(publisher => <li><a href={publisherPath(publisher)}>{publisher} ↗</a></li>)}</ul>
+      </section>
     </div>
     <Stats />
   </article>
 </Layout>
+<style>
+  .editorial-about header { padding-block:var(--section); border-bottom:1px solid var(--color-ink); }
+  .editorial-about header h1 { font-size:clamp(2.8rem,8vw,8rem); letter-spacing:-.065em; margin-block:.5rem; }
+  .editorial-about header p:last-child { font:500 var(--text-title)/1.35 var(--font-display); }
+  .editorial-about-details { display:grid; grid-template-columns:1.5fr 1fr; gap:var(--gap); padding-block:var(--gap); border-bottom:1px solid var(--color-rule); }
+  .editorial-about-details p,.editorial-about-details ul { margin-block:.7rem; }
+  .editorial-about-details li a { display:inline-flex; min-height:44px; align-items:center; }
+  @media (max-width:45rem) { .editorial-about-details { grid-template-columns:1fr; } }
+</style>

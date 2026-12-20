@@ -32,7 +32,7 @@ const schema = isArticle ? {
   '@type': ['/archive/', '/statistics/'].includes(Astro.url.pathname) ? 'CollectionPage' : 'ProfilePage',
   name: title, mainEntity: person, url: canonical,
 };
-const nav = [['/', 'Главная'], ['/archive/', 'Архив'], ['/about/', 'Об авторе']];
+const nav = [['/', 'Главная'], ['/archive/', 'Публикации'], ['/#geography', 'География'], ['/about/', 'Об авторе']];
 ---
 <!doctype html>
 <html lang="ru" id="top">
@@ -85,6 +85,21 @@ const nav = [['/', 'Главная'], ['/archive/', 'Архив'], ['/about/', '
     <script>
       const root = document.documentElement;
       const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+      const header = document.querySelector<HTMLElement>('.site-header')!;
+      let previous = window.scrollY;
+      let queued = false;
+      window.addEventListener('scroll', () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          const y = window.scrollY;
+          if (Math.abs(y - previous) > 5 || y < header.offsetHeight) {
+            header.toggleAttribute('data-scrolled-away', y > header.offsetHeight && y > previous && !header.matches(':focus-within'));
+            previous = y;
+          }
+          queued = false;
+        });
+      }, {passive: true});
       const pressed = () => button.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'));
       pressed();
       button.onclick = () => {

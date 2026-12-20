@@ -10,6 +10,7 @@ const origin = 'https://solkettax.github.io'
 const limit = 1_000_000_000
 const media = /^\/media\/[\w-]+\.webp$/
 const bundle = /^\/_astro\/[\w.-]+\.(?:css|js)$/
+const editorialFont = /^\/fonts\/(?:ibm-plex-mono|pt-serif)-(?:LICENSE\.txt|(?:latin|cyrillic)-400-normal\.woff2)$/
 const font = /^\/fonts\/(?:manrope|literata)-(?:LICENSE\.txt|(?:latin|cyrillic)-wght-(?:normal|italic)\.woff2)$/
 const privateField = /sourceFileId|sourceHash|sourceRevision|sourcePath|detectedSignature|confidence|reviewStatus|extractionMethod|boundingBoxes|manualOverrides|processingErrors|approvalHistory|createdAt|sourceKind|photoBoxes|candidateId|sourceMissing|sourceChanged|needsReview|sourceStatus|revisedAt/i
 const secret = /(?:PRIVATE|SECRET)[_ -]?(?:MARKER|SENTINEL|CANARY)|-----BEGIN [\w ]*PRIVATE KEY-----|github_pat_|gh[pousr]_\w{30}|AIza[\w-]{35}|AKIA[A-Z\d]{16}|sk-(?:proj-)?[\w-]{40}/i
@@ -162,7 +163,7 @@ export async function checkPublic(dist = 'dist', content = 'content') {
   const index = new Set(works.map(searchText))
   const derivatives = new Map()
   const pdfs = new Map()
-  for (const f of files) if (font.test(f)) allowed.add(f)
+  for (const f of files) if (font.test(f) || editorialFont.test(f)) allowed.add(f)
   for (const work of works) {
     if (work.publicSourceUrl) external.add(new URL(work.publicSourceUrl).href)
     for (const image of work.images ?? []) allowed.add(image.src)
@@ -246,7 +247,7 @@ export async function checkPublic(dist = 'dist', content = 'content') {
         data.equals(await derive(input,width)), 'Неодобренная миниатюра')
       continue
     }
-    if (font.test(f)) {
+    if (font.test(f) || editorialFont.test(f)) {
       ensure(data.equals(readFileSync(new URL('../public' + f, import.meta.url))), 'Шрифт или лицензия подменены')
     }
     if (media.test(f)) {

@@ -4,8 +4,10 @@ import { dateLabel, pathFor } from '../lib/display';
 import outlines from '../lib/region-outlines.json';
 import regionPublications from '../lib/region-publications.json';
 
+interface Props { excludeSlug?: string }
+const { excludeSlug } = Astro.props;
 const regions = regionPublications
-  .map(region => ({ ...region, works: items.filter(work => region.ids.includes(work.id)) }))
+  .map(region => ({ ...region, works: items.filter(work => region.ids.includes(work.id) && work.slug !== excludeSlug) }))
   .filter(region => region.works.length);
 const byCode = new Map(regions.map(region => [region.code, region]));
 const markers = outlines.regions.flatMap(({ code, anchor, path }) => {

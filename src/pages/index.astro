@@ -1,144 +1,158 @@
 ---
 import Layout from '../components/Layout.astro';
-import Icon from '../components/Icon.astro';
 import RegionAtlas from '../components/RegionAtlas.astro';
-import { imageProps, items } from '../lib/data';
+import Stats from '../components/Stats.astro';
+import { items, imageProps } from '../lib/data';
 import { dateLabel, pathFor } from '../lib/display';
+import { selected, archiveOnly, publishers, publisherPath } from '../lib/editorial';
 
-const notes: Record<string, string> = {
-  'kostyum-dlya-komfortnoy-zhizni': 'В Костромской области ветеранам выдают одежду, которую подбирают с учётом подвижности и повседневных нужд.',
-  'posylki-iz-biblioteki': 'Сотрудницы Торопецкой библиотеки сами собирают и упаковывают посылки с вещами и продуктами.',
-  's-pesney-ot-palaty-k-palate': 'Родион Газманов пришёл к пациентам вместе с волонтёрами и спел для них в палатах.',
-};
-const years = new Map<string, typeof items>();
-for (const work of items) {
-  const year = work.publicationDate.slice(0, 4);
-  if (!years.has(year)) years.set(year, []);
-  years.get(year)!.push(work);
-}
+const [lead, ...selection] = selected;
+const latest = items.filter(work => work.slug !== archiveOnly).slice(0, 7);
+const cover = selected.slice(1).flatMap(({work}) => work.newspaperCrop ? [work] : []).slice(0, 2);
+const digitalDate = new Intl.DateTimeFormat('ru-RU', {
+  day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
+});
 ---
-<Layout title="Сергей Савенко — публикации"
-  description="Карта публикаций и архив авторских материалов Сергея Савенко.">
-  <header class="front-masthead">
-    <h1>Сергей Савенко</h1>
-    <a href="/archive/">Все публикации <Icon name="arrow" /></a>
-  </header>
-  <div class="publication-index">
-    <fieldset class="index-view">
-      <legend class="index-sr">Вид публикаций</legend>
-      <label><input class="index-sr" type="radio" name="publication-view" value="list" checked /><span>Список</span></label>
-      <label><input class="index-sr" type="radio" name="publication-view" value="map" id="publication-map-view" /><span>Карта</span></label>
-    </fieldset>
-    <div class="index-list">
-      {[...years].map(([year, works]) => <section class="index-year" aria-labelledby={`index-${year}`}>
-        <h2 id={`index-${year}`}>{year}</h2>
-        <ul>
-          {works.map(work => {
-            const note = notes[work.slug];
-            const clipping = work.slug === 'kostyum-dlya-komfortnoy-zhizni' ? work.newspaperCrop : undefined;
-            return <li>
-              <a href={pathFor(work)}>{work.title}</a>
-              <p class="index-meta">
-                <span>{work.publisher}</span>
-                <time datetime={work.publicationDate}>{dateLabel(work.publicationDate)}</time>
-              </p>
-              {note && <div class="index-note">
-                {clipping && <img {...imageProps(clipping)} src={clipping}
-                  alt={`Газетная вырезка «${work.title}»`} sizes="88px" loading="lazy" />}
-                <p>{note}</p>
-              </div>}
-            </li>;
-          })}
-        </ul>
-      </section>)}
+<Layout title="Сергей Савенко — военный журналист" description="Репортажи, интервью и статьи Сергея Савенко. Избранные работы, архив и география публикаций.">
+  <section class="editorial-cover editorial-grid" aria-labelledby="cover-name">
+    <div class="cover-copy">
+      <p class="editorial-meta cover-role">Военный журналист</p>
+      <h1 id="cover-name">Сергей<br />Савенко</h1>
+      <p class="cover-deck">Репортажи, интервью, статьи</p>
+      <div class="cover-links">
+        <a href="#work">Избранные работы ↓</a>
+        <a href="/archive/">Архив публикаций ↗</a>
+      </div>
     </div>
-    <div class="index-map"><RegionAtlas /></div>
+    {cover.length > 0 && <figure class="cover-print">
+      {cover.map((work, i) => <img {...imageProps(work.newspaperCrop!)} src={work.newspaperCrop} alt={`Вырезка «${work.title}»`}
+        sizes="(max-width: 720px) 70vw, 31vw" fetchpriority={i === 0 ? 'high' : 'auto'} />)}
+      <figcaption class="editorial-meta">Из газетного архива</figcaption>
+    </figure>}
+  </section>
+
+  {lead && <section id="work" class="editorial-section" aria-labelledby="selected-title">
+    <h2 id="selected-title">Избранные работы</h2>
+    <div class="editorial-grid selected-grid">
+      <article class="selected-lead">
+        {lead.work.newspaperCrop && <img {...imageProps(lead.work.newspaperCrop)} src={lead.work.newspaperCrop}
+          alt={`Газетная вырезка «${lead.work.title}»`} sizes="(max-width: 720px) 92vw, 54vw" loading="lazy" />}
+        <p class="editorial-meta">{lead.work.genre} · {lead.work.publisher} · {dateLabel(lead.work.publicationDate)}</p>
+        <h3><a href={pathFor(lead.work)}>{lead.work.title}</a></h3>
+        {lead.lead && <p>{lead.lead}</p>}
+      </article>
+      <div class="selected-list">
+        {selection.map(({work}) => <article>
+          <p class="editorial-meta">{work.genre} · {work.publisher} · {dateLabel(work.publicationDate)}</p>
+          <h3><a href={pathFor(work)}>{work.title}</a></h3>
+        </article>)}
+      </div>
+    </div>
+  </section>}
+
+  <section class="editorial-section" id="latest" aria-labelledby="latest-title">
+    <div class="editorial-section-head">
+      <h2 id="latest-title">Последние публикации</h2>
+      <a href="/archive/">Все публикации ({items.length}) ↗</a>
+    </div>
+    <ul class="latest-list">
+      {latest.map(work => <li>
+        <time class="editorial-meta" datetime={work.publicationDate}>{digitalDate.format(new Date(work.publicationDate))}</time>
+        <a class="latest-title" href={pathFor(work)}>{work.title}</a>
+        <p class="editorial-meta latest-imprint"><span>{work.publisher}</span><span>{work.genre}</span></p>
+        {work.newspaperCrop && <details class="latest-preview">
+          <summary aria-label={`Вырезка: ${work.title}`}>
+            <img {...imageProps(work.newspaperCrop)} src={work.newspaperCrop} alt="" sizes="200px" loading="lazy" />
+          </summary>
+          <div><img {...imageProps(work.newspaperCrop)} src={work.newspaperCrop}
+            alt={`Вырезка «${work.title}»`} sizes="310px" loading="lazy" /></div>
+        </details>}
+        <a class="latest-arrow" href={pathFor(work)} tabindex="-1" aria-hidden="true">↗</a>
+      </li>)}
+    </ul>
+  </section>
+
+  <div id="geography" class="editorial-atlas">
+    <RegionAtlas excludeSlug={archiveOnly} />
   </div>
+
+  <section class="editorial-section editorial-grid imprint-grid" aria-label="Сведения об архиве">
+    <div>
+      <h2>Архив в цифрах</h2>
+      <Stats />
+      <a href="/statistics/">Статистика публикаций ↗</a>
+    </div>
+    <div>
+      <h2>Издания</h2>
+      <ul>{publishers.map(publisher => <li><a href={publisherPath(publisher)}>{publisher} ↗</a></li>)}</ul>
+    </div>
+  </section>
 </Layout>
 <style>
-  .front-masthead { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .15rem 1rem; margin-block: clamp(1rem, 2vw, 1.8rem); }
-  .front-masthead h1 { font-size: clamp(2rem, 4vw, 3.5rem); text-wrap: initial; }
-  .front-masthead a { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-size: var(--text-sm); font-weight: 800; text-decoration: underline; text-underline-offset: .22em; }
-  .front-masthead a svg { width: 1rem; }
-  .publication-index {
-    --index-blue: #2d4d89;
-    --index-marker: #36558d;
-    --color-focus: var(--index-blue);
-    color: var(--color-ink);
+  .editorial-grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:var(--gap); }
+  .editorial-cover { align-items:center; padding-block:clamp(2rem,6vw,6rem); }
+  .cover-copy { grid-column:span 7; }
+  .cover-role { margin-bottom:1.2rem; }
+  .cover-copy h1 { font:800 clamp(3.5rem,9.6vw,10rem)/.82 var(--font-body); letter-spacing:-.075em; text-transform:uppercase; text-wrap:initial; }
+  .cover-deck { margin:1.4rem 0 .65rem; font:500 var(--text-title)/1.3 var(--font-display); }
+  .cover-links { display:flex; flex-wrap:wrap; gap:0 1.15rem; }
+  .cover-links a,.editorial-section-head a { display:inline-flex; min-height:44px; align-items:center; }
+  .cover-print { grid-column:span 5; position:relative; display:grid; grid-template-columns: repeat(8,minmax(0,1fr)); align-items:end; padding-top:.6rem; }
+  .cover-print img { width:100%; max-height:340px; object-fit:contain; object-position:bottom; grid-row:1; border:1px solid var(--color-rule); background:#fafaf8; }
+  .cover-print img:first-child { grid-column:1/7; z-index:1; margin-bottom:2rem; }
+  .cover-print img:nth-child(2) { grid-column:5/-1; }
+  .cover-print figcaption { grid-column:1/-1; margin-top:.65rem; }
+  .editorial-section { border-top:1px solid var(--color-ink); padding-block:1.2rem clamp(2.5rem,6vw,6rem); }
+  .editorial-section h2 { margin-bottom:1.25rem; font-size:clamp(2rem,4vw,4rem); letter-spacing:-.045em; }
+  .selected-lead { grid-column:span 7; }
+  .selected-lead img { width:100%; max-height:32rem; object-fit:contain; object-position:left center; }
+  .selected-lead h3 { font-size:clamp(2rem,4vw,4rem); margin:.35rem 0 .65rem; }
+  .selected-lead .editorial-meta { margin-top:.8rem; }
+  .selected-list { grid-column:span 5; }
+  .selected-list article { padding:1rem 0 1.25rem; border-top:1px solid var(--color-rule); }
+  .selected-list h3 { margin-top:.35rem; }
+  .selected-list article:first-child h3 { font-size:clamp(1.5rem,2.8vw,2.75rem); }
+  .editorial-section-head { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:baseline; gap:0 1rem; }
+  .latest-list,.imprint-grid ul { list-style:none; padding:0; margin:0; }
+  .latest-list li { display:grid; grid-template-columns:7rem minmax(0,1fr) minmax(9rem,17%) 5rem 1.6rem; gap:.55rem 1.35rem; align-items:center; border-top:1px solid var(--color-rule); padding:.7rem 0; position:relative; }
+  .latest-list li:last-child { border-bottom:1px solid var(--color-rule); }
+  .latest-title { font:650 clamp(1.25rem,2.35vw,2.25rem)/1.13 var(--font-display); grid-column:2; }
+  .latest-imprint span { display:block; }
+  .latest-preview { grid-column:4; }
+  .latest-preview summary { display:grid; min-height:44px; align-items:center; cursor:pointer; }
+  .latest-preview summary img { width:100%; height:46px; object-fit:cover; object-position:top; }
+  .latest-preview div { display:none; position:absolute; right:0; top:85%; z-index:2; width:min(310px,80vw); border:1px solid var(--color-rule); background:var(--color-paper); }
+  .latest-preview[open] div { display:block; }
+  @media (hover:hover) { .latest-list li:has(a:focus-visible) .latest-preview div,.latest-preview:hover div { display:block; } }
+  .latest-arrow { grid-column:5; font-size:1.35rem; }
+  .editorial-atlas { background:#25483a; padding:clamp(1rem,3vw,3rem); margin-bottom:var(--section); color-scheme:dark; --color-paper:#203b31; --color-ink:#fafaf8; --color-muted:#d5d4cc; --color-accent:#e0ebd9; --color-rule:#81978a; --color-focus:#fafaf8; --color-marker:#d9e8cc; color:var(--color-ink); }
+  .editorial-atlas :global(.atlas-ground) { background:#203b31; --atlas-ink:#678477; }
+  .editorial-atlas :global(.atlas-heading h2) { font:700 clamp(1.6rem,3vw,3rem)/1.07 var(--font-display); text-transform:none; letter-spacing:0; }
+  .imprint-grid > div:first-child { grid-column:span 7; }
+  .imprint-grid > div:last-child { grid-column:span 5; }
+  .imprint-grid li a { display:inline-flex; min-height:44px; align-items:center; }
+  @media (min-width:68rem) {
+    .editorial-atlas :global(.atlas) { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,2.4fr); column-gap:var(--gap); align-items:start; }
+    .editorial-atlas :global(.atlas-heading) { grid-column:1; grid-row:1; display:grid; gap:.75rem; }
+    .editorial-atlas :global(.atlas-ground), .editorial-atlas :global(.atlas-layout) { display:contents; }
+    .editorial-atlas :global(.atlas-figure) { grid-column:2; grid-row:1/3; background:#203b31; align-self:stretch; }
+    .editorial-atlas :global(.atlas-panel) { grid-column:1; grid-row:2; position:static; width:auto; }
   }
-  :global([data-theme=dark]) .publication-index {
-    --index-blue: #a9c2fa;
-    --index-marker: #3f619e;
+  @media (max-width:48rem) {
+    .editorial-grid { grid-template-columns:minmax(0,1fr); gap:1rem; }
+    .editorial-grid > :is(div,figure,article) { grid-column:1; }
+    .cover-copy h1 { font-size:clamp(3.5rem,13vw,6rem); }
+    .cover-print img { max-height:200px; }
+    .latest-list li { grid-template-columns:minmax(0,1fr) 3.25rem 1rem; gap:.35rem .6rem; }
+    .latest-title { grid-area:1/1; }
+    .latest-imprint { grid-area:3/1; }
+    .latest-imprint span { display:inline; }
+    .latest-imprint span + span::before { content:" · "; }
+    .latest-preview { grid-area:1/2/4; }
+    .latest-arrow { grid-area:1/3; }
   }
-  .index-view {
-    display: flex;
-    gap: .5rem;
-    margin: 0 0 1.25rem;
-    padding: 0;
-    border: 0;
-    border-bottom: 1px solid var(--color-rule);
-  }
-  .index-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; clip-path: inset(50%); overflow: hidden; }
-  .index-view label { cursor: pointer; }
-  .index-view span {
-    display: grid;
-    place-items: center;
-    min-height: 44px;
-    padding-inline: .9rem;
-    border-bottom: 2px solid transparent;
-    font-weight: 750;
-    color: var(--color-muted);
-  }
-  .index-view input:checked + span { border-color: currentColor; color: var(--index-blue); }
-  .index-view input:focus-visible + span { outline: 2px solid var(--index-blue); outline-offset: -4px; }
-  .index-view label:hover span { text-decoration: underline; text-underline-offset: .23em; }
-  .index-map, .publication-index:has(#publication-map-view:checked) .index-list { display: none; }
-  .publication-index:has(#publication-map-view:checked) .index-map { display: block; }
-  .index-year { display: grid; gap: .3rem clamp(1rem, 4vw, 4rem); }
-  .index-year + .index-year { margin-block-start: clamp(1.75rem, 4vw, 3rem); }
-  .index-year h2 {
-    padding-block: .3rem;
-    font: 700 clamp(1.25rem, 2.2vw, 2rem)/1.1 var(--font-display);
-    color: var(--color-muted);
-    font-variant-numeric: tabular-nums;
-  }
-  .index-year ul { min-width: 0; margin: 0; padding: 0; list-style: none; }
-  .index-year li {
-    display: grid;
-    align-items: baseline;
-    gap: .35rem 1.75rem;
-    border-top: 1px solid var(--color-rule);
-    padding-block: clamp(.75rem, 1.35vw, 1.2rem);
-  }
-  .index-year li:last-child { border-bottom: 1px solid var(--color-rule); }
-  .index-year li > a {
-    width: fit-content;
-    font: 650 clamp(1.24rem, 2.2vw, 2.25rem)/1.12 var(--font-display);
-    text-wrap: pretty;
-  }
-  .index-year li > a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .17em; }
-  .index-meta { display: flex; flex-wrap: wrap; gap: .15rem .8rem; color: var(--color-muted); font-size: var(--text-sm); }
-  .index-note {
-    display: flex;
-    align-items: start;
-    gap: .7rem;
-    color: var(--color-muted);
-    font-size: var(--text-sm);
-  }
-  .index-note img { width: clamp(4rem, 7vw, 5.5rem); height: auto; flex: none; }
-  .index-meta span { font-weight: 700; }
-  .index-meta time { font-variant-numeric: tabular-nums; }
-  .index-map { --color-accent: var(--index-blue); --color-marker: var(--index-marker); --color-thorn: var(--index-marker); }
-  .index-map :global(.atlas .badge-count) { fill: #fff; }
-  @media (min-width: 48rem) {
-    .index-year { grid-template-columns: 5rem minmax(0, 1fr); }
-    .index-year li { grid-template-columns: minmax(0, 1fr) clamp(10rem, 19vw, 16rem); }
-    .index-meta { flex-direction: column; }
+  @media (prefers-reduced-motion:no-preference) {
+    .cover-copy h1 { animation:cover-in 420ms ease-out both; }
+    @keyframes cover-in { from { opacity:0; transform:translateY(9px); } }
   }
 </style>
-<script>
-  if (location.hash.startsWith('#atlas-')) {
-    const view = document.querySelector<HTMLInputElement>('#publication-map-view');
-    if (view) view.checked = true;
-  }
-</script>
