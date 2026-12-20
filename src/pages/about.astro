@@ -7,11 +7,10 @@ const genres = [...new Set(items.map(work => work.genre))];
 ---
 <Layout title="Об авторе — Сергей Савенко" description="Сергей Савенко. Издания и жанры авторских публикаций.">
   <article class="editorial-about" id="person">
-    <header><p class="editorial-meta">Об авторе</p><h1>Сергей Савенко</h1><p>Военный журналист</p></header>
+    <header><p class="editorial-meta">Об авторе</p><h1>Сергей Савенко</h1></header>
     <div class="editorial-about-details">
       <section>
         <h2>Публикации</h2>
-        <p>Репортажи, интервью и статьи. В архиве собраны цифровые материалы и газетные вырезки.</p>
         {genres.length > 0 && <p>{genres.join(', ')}.</p>}
         <a href="/archive/">Архив публикаций ↗</a>
       </section>
@@ -26,7 +25,6 @@ const genres = [...new Set(items.map(work => work.genre))];
 <style>
   .editorial-about header { padding-block:var(--section); border-bottom:1px solid var(--color-ink); }
   .editorial-about header h1 { font-size:clamp(2.8rem,8vw,8rem); letter-spacing:-.065em; margin-block:.5rem; }
-  .editorial-about header p:last-child { font:500 var(--text-title)/1.35 var(--font-display); }
   .editorial-about-details { display:grid; grid-template-columns:1.5fr 1fr; gap:var(--gap); padding-block:var(--gap); border-bottom:1px solid var(--color-rule); }
   .editorial-about-details p,.editorial-about-details ul { margin-block:.7rem; }
   .editorial-about-details li a { display:inline-flex; min-height:44px; align-items:center; }
