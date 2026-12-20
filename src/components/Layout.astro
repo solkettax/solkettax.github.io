@@ -44,7 +44,8 @@ const nav = [['/', 'Главная'], ['/archive/', 'Публикации'], ['/
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    {preloadFonts.map(href => <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={href} />)}
+    <slot name="head" />
+    {(Astro.url.pathname === '/' ? preloadFonts.filter(href => href.includes('manrope-cyrillic')) : preloadFonts).map(href => <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={href} />)}
     <meta property="og:locale" content="ru_RU" />
     <meta property="og:type" content={isArticle ? 'article' : 'website'} />
     <meta property="og:site_name" content="Сергей Савенко" />

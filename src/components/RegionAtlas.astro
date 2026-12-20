@@ -93,13 +93,15 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     let drag: { id: number; startX: number; startY: number; x: number; y: number; units: number } | undefined;
     let frame = 0;
     const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-    function renderView() {
+    function renderView(updateZoom = false) {
       const scale = scales[level];
       const w = width / scale;
       const h = height / scale;
       x = clamp(x, left, left + width - w);
       y = clamp(y, top, top + height - h);
-      map.setAttribute('viewBox', `${x} ${y} ${w} ${h}`);
+      const viewBox = `${x} ${y} ${w} ${h}`;
+      if (viewBox !== map.getAttribute('viewBox')) map.setAttribute('viewBox', viewBox);
+      if (!updateZoom) return;
       map.style.setProperty('--pin-scale', String(1 / scale));
       viewport.toggleAttribute('data-zoomed', level > 0);
       zoomButtons[0].disabled = level === scales.length - 1;
@@ -111,10 +113,10 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
       level = step ? clamp(level + step, 0, scales.length - 1) : 0;
       x += width * (1 / previousScale - 1 / scales[level]) / 2;
       y += height * (1 / previousScale - 1 / scales[level]) / 2;
-      renderView();
+      renderView(true);
     });
     zoomControls.hidden = false;
-    renderView();
+    renderView(true);
     viewport.addEventListener('pointerdown', event => {
       if (!event.isPrimary || event.button !== 0) return;
       dragged = false;

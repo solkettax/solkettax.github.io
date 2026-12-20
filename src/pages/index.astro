@@ -9,11 +9,15 @@ import { selected, archiveOnly, publishers, publisherPath } from '../lib/editori
 const [lead, ...selection] = selected;
 const latest = items.filter(work => work.slug !== archiveOnly).slice(0, 7);
 const cover = selected.slice(1).flatMap(({work}) => work.newspaperCrop ? [work] : []).slice(0, 2);
+const coverCrop = cover[0]?.newspaperCrop;
 const digitalDate = new Intl.DateTimeFormat('ru-RU', {
   day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
 });
 ---
 <Layout title="Сергей Савенко — военный журналист" description="Репортажи, интервью и статьи Сергея Савенко. Избранные работы, архив и география публикаций.">
+  {coverCrop && imageProps(coverCrop).width > 480 &&
+    <link slot="head" rel="preload" as="image" media="(max-width: 30rem)"
+      href={coverCrop.replace(/\.webp$/, '-480.webp')} fetchpriority="high" />}
   <section class="editorial-cover editorial-grid" aria-labelledby="cover-name">
     <div class="cover-copy">
       <p class="editorial-meta cover-role">Военный журналист</p>
@@ -25,8 +29,16 @@ const digitalDate = new Intl.DateTimeFormat('ru-RU', {
       </div>
     </div>
     {cover.length > 0 && <figure class="cover-print">
-      {cover.map((work, i) => <img {...imageProps(work.newspaperCrop!)} src={work.newspaperCrop} alt={`Вырезка «${work.title}»`}
-        sizes="(max-width: 720px) 70vw, 31vw" fetchpriority={i === 0 ? 'high' : 'auto'} />)}
+      {cover.map((work, i) => {
+        const src = work.newspaperCrop!;
+        const props = imageProps(src);
+        return <picture>
+          {props.width > 480 && <source media="(max-width: 30rem)" srcset={src.replace(/\.webp$/, '-480.webp')} />}
+          <img {...props} src={src} alt={`Газетная вырезка: ${work.title}`}
+            sizes={i === 0 ? '(max-width: 48rem) 70vw, 28vw' : '(max-width: 48rem) 44vw, 18vw'}
+            fetchpriority={i === 0 ? 'high' : 'low'} decoding="async" />
+        </picture>;
+      })}
       <figcaption class="editorial-meta">Из газетного архива</figcaption>
     </figure>}
   </section>
@@ -36,7 +48,7 @@ const digitalDate = new Intl.DateTimeFormat('ru-RU', {
     <div class="editorial-grid selected-grid">
       <article class="selected-lead">
         {lead.work.newspaperCrop && <img {...imageProps(lead.work.newspaperCrop)} src={lead.work.newspaperCrop}
-          alt={`Газетная вырезка «${lead.work.title}»`} sizes="(max-width: 720px) 92vw, 54vw" loading="lazy" />}
+          alt={`Газетная вырезка «${lead.work.title}»`} sizes="(max-width: 720px) 92vw, 54vw" loading="lazy" fetchpriority="low" decoding="async" />}
         <p class="editorial-meta">{lead.work.genre} · {lead.work.publisher} · {dateLabel(lead.work.publicationDate)}</p>
         <h3><a href={pathFor(lead.work)}>{lead.work.title}</a></h3>
         {lead.lead && <p>{lead.lead}</p>}
@@ -99,8 +111,9 @@ const digitalDate = new Intl.DateTimeFormat('ru-RU', {
   .cover-links a,.editorial-section-head a { display:inline-flex; min-height:44px; align-items:center; }
   .cover-print { grid-column:span 5; position:relative; display:grid; grid-template-columns: repeat(8,minmax(0,1fr)); align-items:end; padding-top:.6rem; }
   .cover-print img { width:100%; max-height:340px; object-fit:contain; object-position:bottom; grid-row:1; border:1px solid var(--color-rule); background:#fafaf8; }
-  .cover-print img:first-child { grid-column:1/7; z-index:1; margin-bottom:2rem; }
-  .cover-print img:nth-child(2) { grid-column:5/-1; }
+  .cover-print picture { grid-row:1; }
+  .cover-print picture:first-child { grid-column:1/7; z-index:1; margin-bottom:2rem; }
+  .cover-print picture:nth-child(2) { grid-column:5/-1; }
   .cover-print figcaption { grid-column:1/-1; margin-top:.65rem; }
   .editorial-section { border-top:1px solid var(--color-ink); padding-block:1.2rem clamp(2.5rem,6vw,6rem); }
   .editorial-section h2 { margin-bottom:1.25rem; font-size:clamp(2rem,4vw,4rem); letter-spacing:-.045em; }
