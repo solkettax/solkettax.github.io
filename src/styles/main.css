@@ -327,7 +327,7 @@ section + section:not(.hero + section), .about .stats { margin-top: var(--sectio
   margin-top: var(--space-lg);
   display: grid;
   gap: var(--space-lg);
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) repeat(4, minmax(0, 4fr));
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) minmax(0, 5fr) repeat(3, minmax(0, 4fr));
 }
 .selects label { min-width: 0 }
 .selects span {
@@ -438,7 +438,7 @@ body:has(#viewer[open]) { overflow-y: hidden }
 
 /* Узкая полоса */
 @media (max-width: 72rem) {
-  .selects { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: var(--space-sm) }
+  .selects { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); row-gap: var(--space-sm) }
   .meta:not(.kicker) .publisher { display: none }
 }
 @media (max-width: 60rem) {
@@ -490,6 +490,7 @@ body:has(#viewer[open]) { overflow-y: hidden }
   .stats div { padding-left: var(--space-md) }
   .stats dt { font-size: var(--text-sm); font-variant-numeric: tabular-nums }
   .selects { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-sm) var(--space-md) }
+  .selects label:has(select:is([name="genre"], [name="publisher"])) { grid-column: 1 / -1 }
   .search-box input { font-size: var(--text-md) }
   .archive-head { align-items: flex-end; flex-wrap: nowrap; gap: var(--space-xs) }
   .archive-head h1 { font-size: clamp(2rem, 8.5vw, 2.75rem); text-wrap: pretty }
