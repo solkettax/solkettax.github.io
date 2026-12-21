@@ -43,7 +43,9 @@ const nav = [['/', 'Главная'], ['/archive/', 'Публикации'], ['/
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex" />}
     <link rel="canonical" href={canonical} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?v=thorn" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <slot name="head" />
     {(Astro.url.pathname === '/' ? preloadFonts.filter(href => href.includes('manrope-cyrillic')) : preloadFonts).map(href => <link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href={href} />)}
     <meta property="og:locale" content="ru_RU" />

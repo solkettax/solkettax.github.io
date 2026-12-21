@@ -157,8 +157,9 @@ const decoder = new TextDecoder('utf-8', { fatal: true })
 export async function checkPublic(dist = 'dist', content = 'content') {
   const works = validateContent(content)
   const { files, bytes } = inventory(dist)
+  const icons = new Map([['/favicon-32.png', 32], ['/apple-touch-icon.png', 180]])
   const allowed = new Set(['/index.html','/archive/index.html','/statistics/index.html','/about/index.html','/404.html',
-    '/favicon.svg','/robots.txt','/sitemap.xml',...works.map(route)])
+    '/favicon.svg',...icons.keys(),'/robots.txt','/sitemap.xml',...works.map(route)])
   const external = new Set()
   const index = new Set(works.map(searchText))
   const derivatives = new Map()
@@ -256,6 +257,13 @@ export async function checkPublic(dist = 'dist', content = 'content') {
     }
     if (f.endsWith('.woff2')) {
       ensure(data.toString('latin1',0,4) === 'wOF2' && data.readUInt32BE(8) === data.length, 'Неверный шрифт')
+      continue
+    }
+    if (icons.has(f)) {
+      const size = icons.get(f)
+      const { format, width, height } = await sharp(data).metadata()
+      ensure(format === 'png' && width === size && height === size &&
+        data.equals(readFileSync(new URL('../public' + f, import.meta.url))), 'Иконка отличается от разрешённого PNG')
       continue
     }
     const text = decoder.decode(data)

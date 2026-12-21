@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, writeFileSync, rmSync, truncateSync, linkSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync, rmSync, truncateSync, linkSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -34,6 +34,8 @@ function fixture(t) {
   for (const f of ['index.html','about/index.html','archive/index.html','statistics/index.html','404.html',page])
     write(f, '<!doctype html><a href="/archive/">Архив</a>')
   write('favicon.svg', '<svg></svg>')
+  for (const icon of ["favicon-32.png", "apple-touch-icon.png"])
+    write(icon, readFileSync(new URL("../public/" + icon, import.meta.url)))
   write('robots.txt', 'Sitemap: https://solkettax.github.io/sitemap.xml')
   write('sitemap.xml','<urlset><url><loc>https://solkettax.github.io/</loc></url></urlset>')
   return { write, dist, content, exportCard, check: () => checkPublic(dist,content) }
