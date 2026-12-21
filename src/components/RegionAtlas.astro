@@ -22,6 +22,7 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
 {regions.length > 0 && <section id="region-atlas" class="atlas" data-region-atlas aria-labelledby="region-atlas-title">
   <header class="atlas-heading">
     <h2 id="region-atlas-title">География публикаций</h2>
+    <button class="atlas-expand" data-expand-map type="button" aria-haspopup="dialog" hidden>Развернуть карту</button>
     <p>{total} из {items.length} на карте</p>
     <div class="atlas-zoom" aria-label="Масштаб карты" role="group" hidden>
       <button type="button" data-zoom="1" aria-label="Приблизить">+</button>
@@ -76,6 +77,9 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
   </div>
   </div>
 </section>}
+{regions.length > 0 && <dialog class="atlas-dialog" data-atlas-dialog aria-labelledby="region-atlas-title">
+  <button class="atlas-exit" data-exit-map type="button" autofocus>Закрыть полноэкранную карту</button>
+</dialog>}
 <script>
   const atlas = document.querySelector<HTMLElement>('[data-region-atlas]');
   if (atlas) {
@@ -93,8 +97,12 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     const zoomControls = atlas.querySelector<HTMLElement>('.atlas-zoom')!;
     const zoomButtons = [...zoomControls.querySelectorAll('button')];
     const { x: left, y: top, width, height } = map.viewBox.baseVal;
-    const scales = [1, 1.5, 2.25, 3.375, 5];
-    let level = 0;
+    const dialog = document.querySelector<HTMLDialogElement>('[data-atlas-dialog]')!;
+    const expand = atlas.querySelector<HTMLButtonElement>('[data-expand-map]')!;
+    const exit = dialog.querySelector<HTMLButtonElement>('[data-exit-map]')!;
+    const mobile = matchMedia('(max-width: 45rem)');
+    const zoomSteps = [1, 1.5, 2.25, 3.375, 5];
+    let scale = 1;
     let x = left;
     let y = top;
     let dragged = false;
@@ -102,44 +110,134 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     let frame = 0;
     const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
     function renderView(updateZoom = false) {
-      const scale = scales[level];
       const w = width / scale;
       const h = height / scale;
       x = clamp(x, left, left + width - w);
       y = clamp(y, top, top + height - h);
-      const viewBox = `${x} ${y} ${w} ${h}`;
+      const screenHeight = dialog.open && viewport.clientWidth
+        ? w * viewport.clientHeight / viewport.clientWidth : h;
+      const viewBox = `${x} ${y + (h - screenHeight) / 2} ${w} ${screenHeight}`;
       if (viewBox !== map.getAttribute('viewBox')) map.setAttribute('viewBox', viewBox);
       if (!updateZoom) return;
       map.style.setProperty('--pin-scale', String(1 / scale));
-      viewport.toggleAttribute('data-zoomed', level > 0);
-      zoomButtons[0].disabled = level === scales.length - 1;
-      zoomButtons[1].disabled = zoomButtons[2].disabled = level === 0;
+      viewport.toggleAttribute('data-zoomed', scale > 1);
+      zoomButtons[0].disabled = scale >= 5;
+      zoomButtons[1].disabled = zoomButtons[2].disabled = scale === 1;
     }
     for (const button of zoomButtons) button.addEventListener('click', () => {
       const step = Number(button.dataset.zoom);
-      const previousScale = scales[level];
-      level = step ? clamp(level + step, 0, scales.length - 1) : 0;
-      x += width * (1 / previousScale - 1 / scales[level]) / 2;
-      y += height * (1 / previousScale - 1 / scales[level]) / 2;
+      const previousScale = scale;
+      if (step > 0) scale = zoomSteps.find(value => value > scale) ?? scale;
+      else if (step < 0) scale = zoomSteps.findLast(value => value < scale) ?? scale;
+      else scale = 1;
+      x += width * (1 / previousScale - 1 / scale) / 2;
+      y += height * (1 / previousScale - 1 / scale) / 2;
       renderView(true);
     });
     zoomControls.hidden = false;
     renderView(true);
+    if (typeof dialog.showModal === 'function') {
+      expand.hidden = false;
+      const spacer = document.createElement('div');
+      spacer.hidden = true;
+      atlas.before(spacer);
+      let scrollPosition = 0;
+      const resize = new ResizeObserver(() => { if (dialog.open) renderView(); });
+      expand.addEventListener('click', () => {
+        if (!mobile.matches || dialog.open) return;
+        scrollPosition = window.scrollY;
+        spacer.style.height = `${atlas.getBoundingClientRect().height}px`;
+        spacer.hidden = false;
+        dialog.append(atlas);
+        dialog.showModal();
+        renderView();
+        resize.observe(viewport);
+        exit.focus({ preventScroll: true });
+      });
+      exit.addEventListener('click', () => dialog.close());
+      dialog.addEventListener('close', () => {
+        resize.disconnect();
+        touchStart = undefined;
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        drag = undefined;
+        dragged = false;
+        spacer.after(atlas);
+        spacer.hidden = true;
+        renderView();
+        expand.focus({ preventScroll: true });
+        window.scrollTo({ top: scrollPosition, behavior: 'instant' });
+      });
+      mobile.addEventListener('change', () => {
+        if (!mobile.matches && dialog.open) dialog.close();
+      });
+    }
+
+    // Fullscreen owns touch gestures, while the embedded map keeps native page scrolling and pinch.
+    let touchStart: { x: number; y: number; gap: number; scale: number; cameraX: number; cameraY: number } | undefined;
+    const touchPoint = (touches: TouchList) => {
+      const first = touches[0];
+      const second = touches[1] ?? first;
+      return {
+        x: (first.clientX + second.clientX) / 2,
+        y: (first.clientY + second.clientY) / 2,
+        gap: Math.hypot(first.clientX - second.clientX, first.clientY - second.clientY),
+      };
+    };
+    function startTouch(event: TouchEvent) {
+      touchStart = dialog.open && event.touches.length
+        ? { ...touchPoint(event.touches), scale, cameraX: x, cameraY: y } : undefined;
+    }
+    viewport.addEventListener('touchstart', event => {
+      if (!dialog.open) return;
+      if (event.touches.length === 1) dragged = false;
+      if (event.touches.length > 1) dragged = true;
+      startTouch(event);
+    }, { passive: true });
+    viewport.addEventListener('touchmove', event => {
+      if (!touchStart || !dialog.open) return;
+      const next = touchPoint(event.touches);
+      const dx = next.x - touchStart.x;
+      const dy = next.y - touchStart.y;
+      if (!dragged && Math.hypot(dx, dy) < 4) return;
+      dragged = true;
+      event.preventDefault();
+      const startScale = touchStart.scale;
+      scale = touchStart.gap ? clamp(startScale * next.gap / touchStart.gap, 1, 5) : startScale;
+      const units = width / scale / viewport.clientWidth;
+      x = touchStart.cameraX + width * (1 / startScale - 1 / scale) / 2 - dx * units;
+      y = touchStart.cameraY + height * (1 / startScale - 1 / scale) / 2 - dy * units;
+      if (!frame) frame = requestAnimationFrame(() => {
+        frame = 0;
+        renderView(true);
+      });
+    }, { passive: false });
+    function finishTouch(event: TouchEvent) {
+      if (!dialog.open) return;
+      if (frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+        renderView(true);
+      }
+      startTouch(event);
+    }
+    viewport.addEventListener('touchend', finishTouch);
+    viewport.addEventListener('touchcancel', finishTouch);
     viewport.addEventListener('pointerdown', event => {
-      if (!event.isPrimary || event.button !== 0) return;
+      if (!event.isPrimary || event.button !== 0 || (dialog.open && event.pointerType === 'touch')) return;
       dragged = false;
-      const units = level ? map.viewBox.baseVal.width / viewport.clientWidth : 0;
+      const units = scale > 1 ? map.viewBox.baseVal.width / viewport.clientWidth : 0;
       drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x, y, units };
     });
     viewport.addEventListener('pointermove', event => {
       if (!drag || drag.id !== event.pointerId) return;
       const dx = event.clientX - drag.startX;
       const dy = event.clientY - drag.startY;
-      const threshold = event.pointerType === 'touch' && level ? 3 : 6;
+      const threshold = event.pointerType === 'touch' && scale > 1 ? 3 : 6;
       if (!dragged && Math.hypot(dx, dy) < threshold) return;
-      if (!dragged && level) viewport.setPointerCapture(event.pointerId);
+      if (!dragged && scale > 1) viewport.setPointerCapture(event.pointerId);
       dragged = true;
-      if (!level) return;
+      if (scale === 1) return;
       x = drag.x - dx * drag.units;
       y = drag.y - dy * drag.units;
       if (!frame) frame = requestAnimationFrame(() => {
@@ -170,13 +268,13 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
       }
     }, true);
     for (const control of controls) control.addEventListener('focus', () => {
-      if (returningFocus || !level || !control.matches(':focus-visible')) return;
+      if (returningFocus || scale === 1 || !control.matches(':focus-visible')) return;
       const pin = control.querySelector<SVGGElement>('.atlas-pin')!;
       const px = Number(pin.dataset.x);
       const py = Number(pin.dataset.y);
-      const w = width / scales[level];
-      const h = height / scales[level];
-      const padding = 56 / scales[level];
+      const w = width / scale;
+      const h = height / scale;
+      const padding = 56 / scale;
       x = clamp(x, px - w + padding, px - padding);
       y = clamp(y, py - h + padding, py - padding);
       renderView();
@@ -228,7 +326,7 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
       dismiss();
     });
     atlas.addEventListener('keydown', event => {
-      if (event.key === 'Escape' && atlas.hasAttribute('data-open')) {
+      if (event.key === 'Escape' && !dialog.open && atlas.hasAttribute('data-open')) {
         event.preventDefault();
         dismiss();
       }
@@ -236,6 +334,28 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
   }
 </script>
 <style>
+  .atlas-expand { display: none; }
+  .atlas-dialog { padding: 0; border: 0; }
+  @media (max-width: 45rem) {
+    .atlas-expand:not([hidden]) { display: inline-flex; align-items: center; min-height: 44px; padding-inline: .65rem; border: 1px solid var(--color-rule); font-size: .8rem; }
+    :global(html:has(dialog[data-atlas-dialog][open])) { overflow: hidden; overscroll-behavior: none; }
+    .atlas-dialog[open] {
+      position: fixed; inset: 0; margin: 0; width: 100%; height: 100dvh;
+      max-width: none; max-height: none; box-sizing: border-box; overflow: hidden;
+      display: grid; grid-template-rows: auto minmax(0, 1fr);
+      padding: max(.6rem, env(safe-area-inset-top)) max(.65rem, env(safe-area-inset-right)) max(.65rem, env(safe-area-inset-bottom)) max(.65rem, env(safe-area-inset-left));
+      background: var(--color-paper); color: var(--color-ink);
+    }
+    .atlas-exit { justify-self: start; min-height: 44px; text-decoration: underline; color: var(--color-accent); }
+    .atlas-dialog .atlas { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; }
+    .atlas-dialog .atlas-expand { display: none; }
+    .atlas-dialog .atlas-ground { display: grid; min-height: 0; padding: 0; }
+    .atlas-dialog .atlas-layout { min-height: 0; }
+    .atlas-dialog .atlas-figure { position: absolute; inset: 0; touch-action: none; }
+    .atlas-dialog .atlas-figure svg { height: 100%; }
+    .atlas-dialog .atlas-panel { position: absolute; inset: auto 0 0; z-index: 1; }
+  }
+
   .atlas-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; margin-bottom: .7rem; }
   .atlas-heading h2 { font: 800 var(--text-sm)/1.3 var(--font-body); letter-spacing: .045em; text-transform: uppercase; }
   .atlas-heading p { color: var(--color-muted); font-size: .78rem; }
