@@ -708,3 +708,30 @@ body:has(#viewer[open]) { overflow-y: hidden }
 }
 .results .thumb:not(.type-art) img { transform:none; box-shadow:none; }
 .results .thumb:not(.photo,.type-art) { background:var(--color-mount); }
+
+/* Short feedback for archive and reading controls, independent of page transitions. */
+:is(.views button, .filters button.reset):not(:disabled):is(:active, [data-touch-pressed]),
+:is(.reading-modes a, .selected-grid h3 a, .latest-title):is(:active, [data-touch-pressed]) {
+  opacity: .76;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.views button, .filters button.reset, .reading-modes a) {
+    transition: transform 150ms ease-out, opacity 150ms ease-out;
+  }
+  :is(.views button, .filters button.reset):not(:disabled):is(:active, [data-touch-pressed]),
+  .reading-modes a:is(:active, [data-touch-pressed]) {
+    transform: scale(.96);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .results .thumb:not(.photo) img,
+    .latest-arrow {
+      transition: transform 180ms cubic-bezier(.2,.65,.35,1);
+    }
+    .results .card:has(.thumb:hover, h2 a:hover) .thumb:not(.photo) img {
+      transform: scale(1.025);
+    }
+    .latest-list li:has(.latest-title:hover) .latest-arrow {
+      transform: translateX(3px);
+    }
+  }
+}

@@ -86,6 +86,31 @@ const nav = [['/', 'Главная'], ['/archive/', 'Публикации'], ['/
       <a href="#top">Наверх ↑</a>
     </footer>
     <script>
+      // Touch :active can be delayed or omitted. Track feedback without capturing the gesture.
+      let press: { element: Element; id: number; x: number; y: number } | undefined;
+      function clearPress() {
+        press?.element.removeAttribute('data-touch-pressed');
+        press = undefined;
+      }
+      document.addEventListener('pointerdown', event => {
+        if (event.pointerType !== 'touch' || !(event.target instanceof Element)) return;
+        clearPress();
+        if (!event.isPrimary) return;
+        const element = event.target.closest('.views button:not(:disabled), .filters button.reset:not(:disabled), .reading-modes a, .selected-grid h3 a, .latest-title');
+        if (!element) return;
+        press = { element, id: event.pointerId, x: event.clientX, y: event.clientY };
+        element.setAttribute('data-touch-pressed', '');
+      }, { passive: true });
+      document.addEventListener('pointermove', event => {
+        if (press?.id === event.pointerId && Math.hypot(event.clientX - press.x, event.clientY - press.y) > 8) clearPress();
+      }, { passive: true });
+      for (const type of ['pointerup', 'pointercancel'] as const) {
+        window.addEventListener(type, event => {
+          if (press?.id === event.pointerId) clearPress();
+        }, { capture: true, passive: true });
+      }
+      window.addEventListener('pagehide', clearPress);
+      window.addEventListener('blur', clearPress);
       const root = document.documentElement;
       const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
       const header = document.querySelector<HTMLElement>('.site-header')!;
