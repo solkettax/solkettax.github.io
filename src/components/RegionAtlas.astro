@@ -14,6 +14,9 @@ const markers = outlines.regions.flatMap(({ code, anchor, path }) => {
   const region = byCode.get(code);
   return region && anchor ? [{ ...region, path, x: anchor[0], y: anchor[1] }] : [];
 });
+const plural = new Intl.PluralRules('ru');
+const publicationForms = {one: 'публикация', few: 'публикации', many: 'публикаций', other: 'публикации', two: 'публикации', zero: 'публикаций'};
+const publicationCount = (count: number) => `${count} ${publicationForms[plural.select(count)]}`;
 const total = new Set(regions.flatMap(region => region.works.map(work => work.id))).size;
 ---
 {regions.length > 0 && <section id="region-atlas" class="atlas" data-region-atlas aria-labelledby="region-atlas-title">
@@ -37,7 +40,7 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
           <path d={outlines.boundaries} class="boundaries" clip-path="url(#atlas-land)" />
         </g>
         {markers.map(region => <a href={`#atlas-${region.id}`} data-region={region.id} aria-controls="atlas-panel"
-          aria-label={`${region.name}, публикаций: ${region.works.length}`}>
+          aria-label={`${region.name}, ${publicationCount(region.works.length)}`}>
           <path d={region.path} class="region-outline" fill-rule="evenodd" />
           <g transform={`translate(${region.x} ${region.y})`}>
             <g class="atlas-pin" data-x={region.x} data-y={region.y}>
@@ -58,6 +61,7 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
             {regions.map(region => <section class="atlas-works" id={`atlas-${region.id}`} data-works={region.id}
               aria-labelledby={`atlas-title-${region.id}`} tabindex="-1">
               <h3 id={`atlas-title-${region.id}`}>{region.name}</h3>
+              <p class="atlas-count">{publicationCount(region.works.length)}</p>
               <ul>
                 {region.works.map(work => <li>
                   <a href={pathFor(work)}>{work.title}</a>
@@ -80,6 +84,10 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     const lists = [...atlas.querySelectorAll<HTMLElement>('[data-works]')];
     const controls = [...atlas.querySelectorAll<SVGAElement>('[data-region]')];
     let lastControl: SVGAElement | undefined;
+    let returningFocus = false;
+    const hits = controls.map(control => ({
+      control, hit: control.querySelector<SVGCircleElement>('.badge-hit')!,
+    }));
     const viewport = atlas.querySelector<HTMLElement>('.atlas-figure')!;
     const map = atlas.querySelector('svg')!;
     const zoomControls = atlas.querySelector<HTMLElement>('.atlas-zoom')!;
@@ -162,7 +170,7 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
       }
     }, true);
     for (const control of controls) control.addEventListener('focus', () => {
-      if (!level || !control.matches(':focus-visible')) return;
+      if (returningFocus || !level || !control.matches(':focus-visible')) return;
       const pin = control.querySelector<SVGGElement>('.atlas-pin')!;
       const px = Number(pin.dataset.x);
       const py = Number(pin.dataset.y);
@@ -178,24 +186,42 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
       for (const control of controls) control.setAttribute('aria-expanded', String(open && control.dataset.region === id));
       for (const list of lists) {
         const active = open && list.dataset.works === id;
-        if (open) list.toggleAttribute('data-active', active);
+        list.toggleAttribute('data-active', active);
         list.inert = !active;
       }
       atlas.toggleAttribute('data-open', open);
       panel.inert = !open;
     };
     function dismiss() {
-      select('');
+      // Restore focus without triggering the keyboard pan for a marker already selected.
+      returningFocus = true;
       lastControl?.focus({ preventScroll: true });
+      returningFocus = false;
+      select('');
     }
     atlas.setAttribute('data-enhanced', '');
     select(location.hash.startsWith('#atlas-') ? location.hash.slice(7) : '');
-    for (const control of controls) control.addEventListener('click', event => {
+    map.addEventListener('click', event => {
       if (!(event instanceof MouseEvent) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (!(event.target instanceof Element)) return;
+      let control = event.target.closest<SVGAElement>('a[data-region]');
+      if (event.detail > 0) {
+        // Resolve enlarged circles by distance from their visual centers, independent of SVG paint order.
+        let nearest = Infinity;
+        for (const marker of hits) {
+          const box = marker.hit.getBoundingClientRect();
+          const distance = Math.hypot(event.clientX - box.x - box.width / 2, event.clientY - box.y - box.height / 2);
+          if (distance <= box.width / 2 && distance < nearest) {
+            control = marker.control;
+            nearest = distance;
+          }
+        }
+      }
+      if (!control) return;
       event.preventDefault();
       lastControl = control;
       select(control.dataset.region ?? '');
-      if (event.detail === 0) close.focus({ preventScroll: true });
+      if (event.detail === 0) close.focus();
     });
     close.addEventListener('click', event => {
       event.preventDefault();
@@ -248,8 +274,15 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
   }
   .atlas-panel { display: grid; grid-template-rows: 0fr; min-width: 0; opacity: 0; visibility: hidden; }
   .atlas-panel-clip { min-height: 0; overflow: hidden; }
-  .atlas-panel-inner { background: var(--color-paper); border: 1px solid var(--color-rule); padding: .25rem .8rem .8rem; }
-  .atlas-close { min-height: 36px; padding-inline: .2rem; }
+  .atlas-panel-inner {
+    background: var(--color-paper);
+    border: 1px solid var(--color-rule);
+    padding: .25rem .8rem max(.8rem, env(safe-area-inset-bottom));
+    max-height: min(42svh, 20rem);
+    overflow-y: auto;
+  }
+  .atlas-close { padding-inline: .2rem; }
+  .atlas-count { margin-top: .25rem; color: var(--color-muted); font-size: .8rem; }
   .atlas-lists { display: grid; }
   .atlas-works { grid-area: 1 / 1; margin: 0; min-width: 0; visibility: hidden; padding: .2rem; }
   .atlas-works h3 { font-size: 1.05rem; text-wrap: initial; }
@@ -264,9 +297,6 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     visibility: visible;
   }
   .atlas-works[data-active], .atlas:not([data-enhanced]) .atlas-works:target { visibility: visible; }
-  @media (min-width: 72rem) {
-    .atlas-panel { position: absolute; inset: 1rem 1rem auto auto; z-index: 1; width: min(22rem, 30%); }
-  }
   @media (hover: hover) {
     svg a:hover .badge { stroke: var(--color-ink); stroke-width: 3; }
     svg a:hover .region-outline { stroke: var(--color-accent); }
@@ -279,7 +309,13 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     }
     .atlas[data-enhanced][data-open] .atlas-panel { transform: none; transition-delay: 0s, 24ms, 24ms, 0s; }
   }
-  @media (min-width: 72rem) and (prefers-reduced-motion: no-preference) {
-    .atlas[data-enhanced]:not([data-open]) .atlas-panel { transform: translateX(16px); }
+  @media (prefers-reduced-motion: no-preference) {
+    .atlas[data-enhanced] .atlas-works[data-active] { animation: atlas-content-in 180ms ease-out; }
+    @keyframes atlas-content-in { from { opacity: .45; } }
+  }
+  @media (min-width: 68rem) {
+    .atlas[data-enhanced] .atlas-panel { transform: none; transition: none; }
+    .atlas-panel-inner { height: 100%; max-height: none; }
+    .atlas-panel-clip { height: 100%; }
   }
 </style>
