@@ -1,6 +1,5 @@
 ---
 import Layout from '../components/Layout.astro';
-import Stats from '../components/Stats.astro';
 import { items } from '../lib/data';
 import { publishers, publisherPath } from '../lib/editorial';
 const genres = [...new Set(items.map(work => work.genre))];
@@ -19,7 +18,6 @@ const genres = [...new Set(items.map(work => work.genre))];
         <ul>{publishers.map(publisher => <li><a href={publisherPath(publisher)}>{publisher} ↗</a></li>)}</ul>
       </section>
     </div>
-    <Stats />
   </article>
 </Layout>
 <style>

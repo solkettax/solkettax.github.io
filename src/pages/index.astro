@@ -14,7 +14,7 @@ const digitalDate = new Intl.DateTimeFormat('ru-RU', {
   day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'UTC',
 });
 ---
-<Layout title="Сергей Савенко — военный журналист" description="Репортажи, интервью и статьи Сергея Савенко. Избранные работы, архив и география публикаций.">
+<Layout title="Сергей Савенко | Портфолио публикаций" description="Репортажи, интервью и статьи Сергея Савенко. Избранные работы, архив и география публикаций.">
   {coverCrop && imageProps(coverCrop).width > 480 &&
     <link slot="head" rel="preload" as="image" media="(max-width: 30rem)"
       href={coverCrop.replace(/\.webp$/, '-480.webp')} fetchpriority="high" />}
