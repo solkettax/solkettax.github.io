@@ -1,15 +1,11 @@
 ---
 import { items } from '../lib/data';
-import { printPages, publishers, regionCount } from '../lib/editorial';
+import { publishers, regionCount } from '../lib/editorial';
 const stats = [
   ['Публикации', items.length],
   ['Издания', publishers.length],
   ['Жанры', new Set(items.map(i => i.genre)).size],
   ['Регионы', regionCount],
-  ...(printPages ? [['Печатные полосы', printPages]] : []),
 ];
 ---
-{items.length > 0 && <>
-  <dl class="stats">{stats.map(([name, count]) => <div><dt>{name}</dt><dd>{count}</dd></div>)}</dl>
-  {printPages > 0 && <p class="editorial-meta">Полосы считаются по изданию, дате, номеру выпуска и номеру страницы. Совпадения учитываются один раз.</p>}
-</>}
+{items.length > 0 && <dl class="stats">{stats.map(([name, count]) => <div><dt>{name}</dt><dd>{count}</dd></div>)}</dl>}
