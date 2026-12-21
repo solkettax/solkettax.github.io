@@ -22,12 +22,22 @@ export function initReadingModes(nav: HTMLElement) {
     });
   }
 
-  select(Math.max(0, tabs.findIndex(tab => tab.hash === location.hash)));
+  const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const entry = history.state?.readingMode;
+  const saved = navigation?.type === 'back_forward' && entry?.url === location.href ? entry.hash : undefined;
+  select(Math.max(0, tabs.findIndex(tab => tab.hash === (saved ?? location.hash))));
+
+  function choose(index: number) {
+    select(index);
+    try {
+      history.replaceState({ ...history.state, readingMode: {url: location.href, hash: tabs[index].hash} }, '');
+    } catch {}
+  }
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      select(index);
+      choose(index);
     });
     tab.addEventListener('keydown', event => {
       let next = index;
@@ -40,7 +50,7 @@ export function initReadingModes(nav: HTMLElement) {
         default: return;
       }
       event.preventDefault();
-      select(next);
+      choose(next);
       tabs[next].focus();
     });
   });

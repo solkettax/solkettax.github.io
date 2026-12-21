@@ -136,24 +136,25 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
     });
     zoomControls.hidden = false;
     renderView(true);
+    let scrollPosition = 0;
+    const spacer = document.createElement('div');
+    spacer.hidden = true;
+    atlas.before(spacer);
+    const resize = new ResizeObserver(() => { if (dialog.open) renderView(); });
+    const openFullscreen = (scroll: number) => {
+      if (!mobile.matches || dialog.open || typeof dialog.showModal !== 'function') return;
+      scrollPosition = scroll;
+      spacer.style.height = `${atlas.getBoundingClientRect().height}px`;
+      spacer.hidden = false;
+      dialog.append(atlas);
+      dialog.showModal();
+      renderView();
+      resize.observe(viewport);
+      exit.focus({ preventScroll: true });
+    };
     if (typeof dialog.showModal === 'function') {
       expand.hidden = false;
-      const spacer = document.createElement('div');
-      spacer.hidden = true;
-      atlas.before(spacer);
-      let scrollPosition = 0;
-      const resize = new ResizeObserver(() => { if (dialog.open) renderView(); });
-      expand.addEventListener('click', () => {
-        if (!mobile.matches || dialog.open) return;
-        scrollPosition = window.scrollY;
-        spacer.style.height = `${atlas.getBoundingClientRect().height}px`;
-        spacer.hidden = false;
-        dialog.append(atlas);
-        dialog.showModal();
-        renderView();
-        resize.observe(viewport);
-        exit.focus({ preventScroll: true });
-      });
+      expand.addEventListener('click', () => openFullscreen(window.scrollY));
       exit.addEventListener('click', () => dialog.close());
       dialog.addEventListener('close', () => {
         resize.disconnect();
@@ -320,6 +321,45 @@ const total = new Set(regions.flatMap(region => region.works.map(work => work.id
       lastControl = control;
       select(control.dataset.region ?? '');
       if (event.detail === 0) close.focus();
+    });
+    // The snapshot belongs to the entry that opened the article, not the URL or the tab.
+    interface AtlasEntry {
+      url: string; region: string; article: string;
+      x: number; y: number; scale: number; scroll: number; fullscreen: boolean;
+    }
+    panel.addEventListener('click', event => {
+      if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button !== 0 ||
+          event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !(event.target instanceof Element)) return;
+      const article = event.target.closest<HTMLAnchorElement>('[data-active] li a');
+      if (!article) return;
+      const entry: AtlasEntry = {
+        url: location.href, region: article.closest<HTMLElement>('[data-works]')!.dataset.works!,
+        article: article.pathname, x, y, scale,
+        scroll: dialog.open ? scrollPosition : window.scrollY, fullscreen: dialog.open,
+      };
+      try { history.replaceState({ ...history.state, atlasEntry: entry }, ''); } catch {}
+    });
+    const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+    window.addEventListener('pageshow', event => {
+      const entry = history.state?.atlasEntry as AtlasEntry | undefined;
+      if ((!event.persisted && navigation?.type !== 'back_forward') || entry?.url !== location.href ||
+          ![entry.x, entry.y, entry.scale, entry.scroll].every(Number.isFinite)) return;
+      const list = lists.find(item => item.dataset.works === entry.region);
+      if (!list) return;
+      requestAnimationFrame(() => {
+        if (!event.persisted) {
+          scale = clamp(entry.scale, 1, 5);
+          x = entry.x;
+          y = entry.y;
+          select(entry.region);
+          renderView(true);
+          window.scrollTo({ top: entry.scroll, behavior: 'instant' });
+          if (entry.fullscreen) openFullscreen(entry.scroll);
+        }
+        lastControl = controls.find(control => control.dataset.region === entry.region);
+        const article = [...list.querySelectorAll('a')].find(link => link.pathname === entry.article);
+        article?.focus({ preventScroll: true });
+      });
     });
     close.addEventListener('click', event => {
       event.preventDefault();
